@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/icon.svg" />
+  <title>CodecLab Player</title>
+</head>
+<body>
+  <header class="topbar">
+    <h1>CodecLab <span>Player</span></h1>
+    <nav class="tabs">
+      <button data-tab="player" class="active">Reproductor</button>
+      <button data-tab="lab">Laboratorio de compresión</button>
+      <button data-tab="stream">Streaming</button>
+    </nav>
+  </header>
+
+  <div id="update-banner" class="banner" hidden>
+    Hay una versión nueva. <button id="update-btn">Actualizar</button>
+  </div>
+
+  <main>
+    <!-- ======================= REPRODUCTOR (Eduardo) ======================= -->
+    <section id="tab-player" class="tab active">
+      <div class="player-layout">
+        <div class="stage">
+          <video id="video" controls playsinline crossorigin="anonymous"></video>
+          <div id="now-playing" class="now-playing">Abre un vídeo o audio para empezar</div>
+          <div id="metrics-badge" class="metrics" hidden></div>
+          <!-- TODO (compañero): visualizador de audio y vista YUV se dibujan aquí -->
+          <canvas id="viz-canvas" class="viz" height="120"></canvas>
+        </div>
+        <aside class="sidebar">
+          <label class="file-btn">+ Abrir archivos
+            <input id="file-input" type="file" accept="video/*,audio/*" multiple hidden />
+          </label>
+          <h3>Lista de reproducción</h3>
+          <ul id="playlist"></ul>
+          <p class="hint">Atajos: espacio · ← → · ↑ ↓ · F · M · N/P</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =================== LABORATORIO (compañero) =================== -->
+    <section id="tab-lab" class="tab">
+      <div class="lab-grid">
+        <div class="card">
+          <h3>1. Vídeo de entrada</h3>
+          <input id="lab-input" type="file" accept="video/*" />
+          <p id="lab-input-info" class="hint"></p>
+
+          <h3>2. Parámetros</h3>
+          <label>Códec
+            <select id="lab-codec">
+              <option value="h264">H.264 / AVC (libx264) — inter-cuadro</option>
+              <option value="mpeg4">MPEG-4 Part 2 — inter-cuadro</option>
+              <option value="vp8">VP8 (libvpx) — inter-cuadro</option>
+              <option value="mjpeg">Motion JPEG — solo intra-cuadro</option>
+            </select>
+          </label>
+          <label>CRF (calidad): <b id="lab-crf-val">28</b>
+            <input id="lab-crf" type="range" min="10" max="51" value="28" />
+          </label>
+          <label>Altura
+            <select id="lab-height">
+              <option value="0">Original</option>
+              <option value="720">720p</option>
+              <option value="480" selected>480p</option>
+              <option value="240">240p</option>
+            </select>
+          </label>
+          <label>Duración a procesar (s)
+            <input id="lab-dur" type="number" min="1" max="60" value="8" />
+          </label>
+          <button id="lab-run" class="primary" disabled>Comprimir y medir</button>
+          <progress id="lab-progress" max="1" value="0" hidden></progress>
+          <p id="lab-status" class="hint">El motor (ffmpeg.wasm, ~30 MB) se carga la primera vez.</p>
+        </div>
+
+        <div class="card">
+          <h3>3. Resultados</h3>
+          <table id="lab-results">
+            <thead><tr><th>Códec</th><th>CRF</th><th>Altura</th><th>Tamaño</th><th>Ratio</th><th>PSNR (dB)</th><th>SSIM</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <!-- TODO (compañero): comparador A/B con cortinilla -->
+          <div id="compare-root"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== STREAMING (Eduardo) ===================== -->
+    <section id="tab-stream" class="tab">
+      <div class="card">
+        <h3>Streaming adaptativo HLS</h3>
+        <div class="row">
+          <input id="hls-url" type="url" value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
+          <button id="hls-load" class="primary">Reproducir en el reproductor</button>
+        </div>
+        <div class="row">
+          <label>Calidad
+            <select id="hls-level"><option value="-1">Automática (ABR)</option></select>
+          </label>
+          <span id="hls-info" class="hint"></span>
+        </div>
+        <canvas id="hls-chart" width="900" height="220"></canvas>
+        <p class="hint">Línea verde: ancho de banda estimado · Línea naranja: bitrate de la calidad elegida.</p>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
