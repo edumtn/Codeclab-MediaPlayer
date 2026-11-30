@@ -21,34 +21,38 @@ npm run preview    # probar la versión final (aquí sí funciona la PWA)
 
 | Requisito | Dónde |
 |---|---|
-| Descarga / actualización | PWA instalable, vídeos guardados en IndexedDB para usarlos sin conexión, aviso de versión nueva (`src/pwa.js`, `src/player/offline.js`) |
-| Comunicación | Streaming adaptativo HLS con gráfica de ancho de banda en directo (`src/stream/hls.js`) |
-| Visualización / reproducción | Reproductor con lista, atajos y espectro de audio (`src/player/player.js`, `src/viz/audio.js`) |
-| Interacción | Atajos de teclado, laboratorio, comparador A/B (`src/lab/`) |
-| Compresión | ffmpeg.wasm con H.264, MPEG-4 Part 2, VP8 y Motion JPEG, más métricas PSNR/SSIM (`src/lab/ffmpeg.js`) |
+| Descarga / actualización | PWA instalable (botón «Instalar app»), vídeos guardados en IndexedDB para usarlos sin conexión, descarga de los archivos comprimidos y aviso de versión nueva (`src/pwa.js`, `src/player/offline.js`) |
+| Comunicación | Streaming adaptativo HLS con gráfica de ancho de banda y lecturas en directo (`src/stream/hls.js`) |
+| Visualización / reproducción | Reproductor con controles propios, lista, velocidad, imagen en imagen, pantalla completa y espectro de audio (`src/player/player.js`, `src/viz/audio.js`) |
+| Interacción | Arrastrar y soltar, atajos de teclado, comparador A/B con cortinilla, zoom y paso de fotograma (`src/lab/compare.js`) |
+| Compresión | ffmpeg.wasm con H.264, MPEG-4 Part 2, VP8 y Motion JPEG, métricas PSNR/SSIM y curva tasa-distorsión (`src/lab/`) |
 
 **Relación con el temario:**
-- Tema 1: métricas de calidad con referencia completa (PSNR y SSIM), formatos de color YUV y 4:2:0.
-- Tema 2: ratio de compresión y medidas de error.
-- Tema 3: compresión con pérdida y DCT; los artefactos de bloque se ven en el A/B.
-- Tema 4: estándares de vídeo y comparación intra-cuadro (MJPEG) frente a inter-cuadro (H.264/MPEG-4).
+- Tema 1: métricas de calidad con referencia completa (PSNR, SSIM) y formatos de color.
+- Tema 2: ratio de compresión, medidas de error y curva tasa-distorsión.
+- Tema 3: compresión con pérdida y DCT. Los bloques de 8×8 se ven con zoom ×4 y en el modo «Diferencia».
+- Tema 4: estándares de vídeo y comparación intra-cuadro (MJPEG) frente a inter-cuadro (H.264/MPEG-4/VP8).
 
-**Probado:** con el mismo CRF, MJPEG ocupa unas 1,7–3,5 veces más que H.264/MPEG-4 con PSNR parecido. Es la demostración de que la predicción entre fotogramas es lo que más comprime.
-
-**Limitación conocida (para la memoria):** H.265 y VP9 no funcionan en el núcleo de un solo hilo de ffmpeg.wasm (H.265 se queda colgado y VP9 falla por memoria). Usamos ese núcleo para no depender de las cabeceras COOP/COEP del servidor.
+**Decisiones técnicas a explicar en la memoria:**
+- **Lectura del vídeo de entrada:** se monta con WORKERFS en lugar de copiarlo a la memoria de WebAssembly. Así funcionan archivos de varios GB (probado con 2,5 GB).
+- **Previsualización:** Chrome y Edge no reproducen MJPEG ni MPEG-4 Part 2. Para verlos se genera una copia H.264 casi sin pérdida (CRF 4) que conserva los artefactos. Las métricas y la descarga usan siempre el archivo real.
+- **Códecs descartados:** H.265 y VP9 no funcionan en el núcleo de un solo hilo de ffmpeg.wasm (H.265 se cuelga y VP9 falla por memoria). Usamos ese núcleo para no depender de las cabeceras COOP/COEP del servidor.
+- **Diseño visual:** los colores de cada códec salen de las barras de color SMPTE y se usan con el mismo significado en toda la app. La tipografía Barlow va empaquetada para que funcione sin conexión.
 
 ## Estructura y responsables
 
 ```
 src/
   main.js              conecta todo (los dos)
-  player/player.js     reproductor + lista + atajos            → Eduardo
+  ui.js                colores de códec, avisos, formatos       (los dos)
+  player/player.js     reproductor + controles + lista + atajos → Eduardo
   player/offline.js    guardar sin conexión (IndexedDB)         → Eduardo
   stream/hls.js        streaming HLS + gráfica                  → Eduardo
   pwa.js               instalación / actualización              → Eduardo
   lab/ffmpeg.js        motor de compresión + PSNR/SSIM          → compañero
   lab/lab.js           interfaz del laboratorio                 → compañero
-  lab/compare.js       comparador A/B (cortinilla)              → compañero
+  lab/compare.js       comparador A/B (cortinilla, zoom, diff)  → compañero
+  lab/rdchart.js       curva tasa-distorsión (SVG)              → compañero
   viz/audio.js         espectro + ecualizador                   → compañero
   viz/yuv.js           vista Y/Cb/Cr (si da tiempo)             → compañero
 ```
@@ -66,23 +70,23 @@ player.video   // el <video>, para los visualizadores
 
 ## Reparto de tareas
 
+**Ya hecho:** controles propios del reproductor, arrastrar y soltar, velocidad, imagen en imagen, instalación como app, descarga de resultados, streams de ejemplo y lecturas de HLS, comparador A/B completo (cortinilla, zoom, modo diferencia, paso de fotograma) y curva tasa-distorsión con barrido de CRF.
+
 **Eduardo: reproducción, comunicación y descarga**
-- [ ] Subtítulos WebVTT
+- [ ] Subtítulos WebVTT (botón CC)
 - [ ] Media Session API (teclas multimedia y controles del sistema)
-- [ ] Recordar la posición de reproducción, la velocidad y los modos repetir/aleatorio
-- [ ] Arrastrar y soltar archivos
-- [ ] Gráfica HLS: añadir la línea de buffer y una lista de streams de ejemplo
-- [ ] Botón "Descargar" el vídeo comprimido y mostrar el espacio usado
+- [ ] Recordar la posición de reproducción de cada archivo y añadir los modos repetir/aleatorio
+- [ ] Marcar los cambios de calidad en la gráfica HLS
+- [ ] Mostrar el espacio usado (`navigator.storage.estimate()`)
 - [ ] Desplegar en Netlify/Vercel
 
 **Compañero: compresión y análisis**
-- [ ] Comparador A/B con cortinilla y zoom (`compare.js`, con pistas dentro)
-- [ ] **Barrido de CRF** y gráfica tamaño vs PSNR (curva tasa-distorsión)
-- [ ] Exportar los resultados a CSV y mostrar el bitrate (kbps)
-- [ ] Ecualizador con BiquadFilterNode y modo forma de onda
-- [ ] *(Si da tiempo)* Vista Y/Cb/Cr
+- [ ] Ecualizador con BiquadFilterNode y modo forma de onda en el panel de espectro
+- [ ] Exportar los resultados a CSV y la curva como PNG (para la memoria)
+- [ ] Botón «Cancelar» durante la compresión
+- [ ] *(Si da tiempo)* Vista Y/Cb/Cr (`src/viz/yuv.js`) o un mapa de calor del error en el comparador
 
-**Opcional si sobra tiempo:** "Ver juntos", con reproducción sincronizada entre dos equipos usando PeerJS (WebRTC).
+**Opcional si sobra tiempo:** «Ver juntos», con reproducción sincronizada entre dos equipos usando PeerJS (WebRTC).
 
 ### Memoria (PDF, 12 páginas como máximo)
 | Apartado | Quién |
@@ -126,5 +130,6 @@ Como cada uno toca sus propios archivos, los conflictos deberían ser raros. Si 
 - [ffmpeg.wasm](https://ffmpegwasm.netlify.app/): FFmpeg compilado a WebAssembly.
 - [hls.js](https://github.com/video-dev/hls.js): reproducción HLS sobre Media Source Extensions.
 - [idb-keyval](https://github.com/jakearchibald/idb-keyval): almacenamiento en IndexedDB.
+- [Barlow](https://fontsource.org/fonts/barlow) (Fontsource): tipografía empaquetada.
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox): service worker y manifiesto.
 - Web Audio API, Media Session API y Cache Storage, nativas del navegador.

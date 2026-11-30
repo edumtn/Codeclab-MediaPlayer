@@ -7,7 +7,7 @@
 //
 //  API:
 //    await loadFFmpeg(onLog)
-//    await compress(file, { codec, crf, height, duration }, onProgress) -> { blob, ext, ms }
+//    await compress(file, { codec, crf, height, duration }, onProgress) -> { blob, preview, ext, ms, fps }
 //    await measure(file, blob, duration)                                -> { psnr, ssim }
 // ============================================================================
 import { FFmpeg, FFFSType } from '@ffmpeg/ffmpeg';
@@ -64,6 +64,7 @@ export async function compress(file, { codec, crf, height, duration }, onProgres
 
   const progressCb = ({ progress }) => onProgress?.(Math.min(1, Math.max(0, progress)));
   ff.on('progress', progressCb);
+  logLines = [];
   const t0 = performance.now();
   await ff.exec(['-i', inName, '-t', String(duration), ...scale, ...args(String(crf)), outName]);
   const ms = performance.now() - t0;
@@ -71,7 +72,20 @@ export async function compress(file, { codec, crf, height, duration }, onProgres
 
   const data = await ff.readFile(outName);
   await ff.deleteFile(outName);
-  return { blob: new Blob([data.buffer], { type: { mp4: 'video/mp4', webm: 'video/webm', avi: 'video/x-msvideo' }[ext] }), ext, ms };
+  // Chrome/Edge no reproducen MJPEG ni MPEG-4 Part 2: generamos una copia H.264 casi
+  // sin pérdida (CRF 4) SOLO para verla. Conserva los artefactos del códec original;
+  // las métricas y la descarga usan siempre el archivo real.
+  const blob = new Blob([data.buffer], { type: { mp4: 'video/mp4', webm: 'video/webm', avi: 'video/x-msvideo' }[ext] });
+  let preview = null;
+  if (codec === 'mjpeg' || codec === 'mpeg4') {
+    await ff.writeFile('prev_in.' + ext, data.slice()); // copia: writeFile transfiere el búfer al worker
+    await ff.exec(['-i', 'prev_in.' + ext, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '4', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', 'preview.mp4']);
+    preview = new Blob([(await ff.readFile('preview.mp4')).buffer], { type: 'video/mp4' });
+    await ff.deleteFile('prev_in.' + ext);
+    await ff.deleteFile('preview.mp4');
+  }
+  const fps = parseFloat(logLines.join('\n').match(/Video:.*?([\d.]+) fps/)?.[1]) || 25;
+  return { fps, preview, blob, ext, ms };
 }
 
 // Métricas con referencia completa (Full Reference, Tema 1): comparamos original vs comprimido.

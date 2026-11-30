@@ -3,112 +3,237 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1d2129" />
   <link rel="icon" href="/icon.svg" />
   <title>CodecLab Player</title>
 </head>
 <body>
-  <header class="topbar">
-    <h1>CodecLab <span>Player</span></h1>
-    <nav class="tabs">
-      <button data-tab="player" class="active">Reproductor</button>
-      <button data-tab="lab">Laboratorio de compresión</button>
-      <button data-tab="stream">Streaming</button>
-    </nav>
-  </header>
+  <div class="app">
+    <!-- ============ Cabecera ============ -->
+    <header class="masthead">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="brand">
+        <img src="/icon.svg" alt="" width="28" height="28" />
+        <span>CodecLab</span>
+      </div>
+      <p class="brand-sub">Reproductor y laboratorio de compresión audiovisual</p>
+      <button id="install-btn" class="btn ghost small" hidden>Instalar app</button>
+    </header>
 
-  <div id="update-banner" class="banner" hidden>
-    Hay una versión nueva. <button id="update-btn">Actualizar</button>
+    <!-- ============ Navegación ============ -->
+    <nav class="rail" aria-label="Secciones">
+      <button data-tab="player" class="active" aria-current="page">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" class="fill"/></svg>
+        <span>Reproductor</span>
+      </button>
+      <button data-tab="lab">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>
+        <span>Laboratorio</span>
+      </button>
+      <button data-tab="stream">
+        <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1.2" class="fill"/><path d="M12 13.5V20"/></svg>
+        <span>Streaming</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- ===================== REPRODUCTOR ===================== -->
+      <section id="tab-player" class="view active" aria-label="Reproductor">
+        <div class="player-grid">
+          <div class="stage-col">
+            <div id="stage" class="stage idle" tabindex="-1">
+              <video id="video" playsinline crossorigin="anonymous"></video>
+
+              <div id="stage-empty" class="stage-empty">
+                <p class="lead">Arrastra un vídeo o un audio aquí</p>
+                <p>o <label class="link">ábrelo desde tu equipo<input class="file-input" type="file" accept="video/*,audio/*" multiple hidden /></label></p>
+              </div>
+
+              <div id="metrics-badge" class="metric-chip" hidden></div>
+
+              <div class="controls" id="controls">
+                <div class="seek" id="seek">
+                  <div class="seek-buffer" id="seek-buffer"></div>
+                  <div class="seek-fill" id="seek-fill"></div>
+                  <div class="seek-tip" id="seek-tip">0:00</div>
+                  <input id="seek-input" type="range" min="0" max="1000" value="0" step="1" aria-label="Posición" />
+                </div>
+                <div class="controls-row">
+                  <button class="icon" id="c-prev" title="Anterior (P)" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5v14" /><path d="M18 6v12l-9-6z" class="fill"/></svg></button>
+                  <button class="icon big" id="c-play" title="Reproducir (espacio)" aria-label="Reproducir">
+                    <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l10.5-6.5z" class="fill"/></svg>
+                    <svg viewBox="0 0 24 24" class="i-pause"><rect x="7" y="5" width="3.5" height="14" rx="1" class="fill"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" class="fill"/></svg>
+                  </button>
+                  <button class="icon" id="c-next" title="Siguiente (N)" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M18 5v14" /><path d="M6 6v12l9-6z" class="fill"/></svg></button>
+                  <span class="time"><span id="t-cur">0:00</span> / <span id="t-dur">0:00</span></span>
+                  <span class="spacer"></span>
+                  <button class="icon" id="c-mute" title="Silenciar (M)" aria-label="Silenciar">
+                    <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" class="fill"/><path class="i-wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="i-x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+                  </button>
+                  <input id="c-vol" class="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volumen" />
+                  <select id="c-rate" class="rate" aria-label="Velocidad" title="Velocidad">
+                    <option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option>
+                    <option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option>
+                  </select>
+                  <button class="icon" id="c-pip" title="Imagen en imagen" aria-label="Imagen en imagen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" class="fill"/></svg></button>
+                  <button class="icon" id="c-full" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="now">
+              <div>
+                <h2 id="now-title">Nada en reproducción</h2>
+                <p id="now-meta" class="muted">Abre archivos o elige un elemento de la lista</p>
+              </div>
+            </div>
+
+            <!-- Espectro de audio (Web Audio API) -->
+            <div class="panel spectrum">
+              <div class="panel-head"><h3>Espectro de audio</h3><span class="muted small" id="viz-info">Se activa al reproducir</span></div>
+              <canvas id="viz-canvas"></canvas>
+            </div>
+          </div>
+
+          <aside class="panel playlist-panel" aria-label="Lista de reproducción">
+            <div class="panel-head">
+              <h3>Lista de reproducción</h3>
+              <label class="btn primary small">Abrir<input class="file-input" type="file" accept="video/*,audio/*" multiple hidden /></label>
+            </div>
+            <ul id="playlist"></ul>
+            <p id="playlist-empty" class="empty">La lista está vacía. Los vídeos que abras, los streams y los resultados del laboratorio aparecerán aquí.</p>
+            <details class="shortcuts">
+              <summary>Atajos de teclado</summary>
+              <dl>
+                <dt>Espacio</dt><dd>Reproducir o pausar</dd>
+                <dt>← →</dt><dd>Retroceder o avanzar 5 s</dd>
+                <dt>↑ ↓</dt><dd>Volumen</dd>
+                <dt>F</dt><dd>Pantalla completa</dd>
+                <dt>M</dt><dd>Silenciar</dd>
+                <dt>N / P</dt><dd>Siguiente o anterior</dd>
+              </dl>
+            </details>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ===================== LABORATORIO ===================== -->
+      <section id="tab-lab" class="view" aria-label="Laboratorio de compresión">
+        <div class="lab-grid">
+          <form class="panel lab-form" id="lab-form" onsubmit="return false">
+            <div class="panel-head"><h3>Configurar compresión</h3></div>
+
+            <label class="dropfile" id="lab-drop">
+              <input id="lab-input" type="file" accept="video/*" hidden />
+              <strong id="lab-file-name">Elige el vídeo original</strong>
+              <span id="lab-input-info" class="muted small">Se procesa en tu navegador; no se sube a ningún servidor</span>
+            </label>
+
+            <fieldset>
+              <legend>Códec</legend>
+              <div class="codec-list" id="lab-codec">
+                <label class="codec" style="--c: var(--c-h264)"><input type="radio" name="codec" value="h264" checked /><span><b>H.264 / AVC</b><small>Inter-cuadro (libx264)</small></span></label>
+                <label class="codec" style="--c: var(--c-mpeg4)"><input type="radio" name="codec" value="mpeg4" /><span><b>MPEG-4 Part 2</b><small>Inter-cuadro</small></span></label>
+                <label class="codec" style="--c: var(--c-vp8)"><input type="radio" name="codec" value="vp8" /><span><b>VP8</b><small>Inter-cuadro (libvpx)</small></span></label>
+                <label class="codec" style="--c: var(--c-mjpeg)"><input type="radio" name="codec" value="mjpeg" /><span><b>Motion JPEG</b><small>Solo intra-cuadro</small></span></label>
+              </div>
+            </fieldset>
+
+            <label class="field">
+              <span class="field-row"><span>Factor de calidad (CRF)</span><output id="lab-crf-val">28</output></span>
+              <input id="lab-crf" type="range" min="10" max="51" value="28" />
+              <span class="field-row muted small"><span>Más calidad</span><span>Más compresión</span></span>
+            </label>
+
+            <div class="two">
+              <label class="field"><span>Resolución</span>
+                <select id="lab-height">
+                  <option value="0">Original</option><option value="720">720p</option>
+                  <option value="480" selected>480p</option><option value="240">240p</option>
+                </select>
+              </label>
+              <label class="field"><span>Segundos</span>
+                <input id="lab-dur" type="number" min="1" max="60" value="8" />
+              </label>
+            </div>
+
+            <div class="actions">
+              <button id="lab-run" class="btn primary" type="button" disabled>Comprimir y medir</button>
+              <button id="lab-sweep" class="btn" type="button" disabled title="Comprime con CRF 18, 23, 28, 33 y 38">Generar curva</button>
+            </div>
+            <div class="progress" id="lab-progress" hidden><div></div></div>
+            <p id="lab-status" class="muted small" role="status">La primera vez se descarga el motor de compresión (unos 30 MB).</p>
+          </form>
+
+          <div class="lab-main">
+            <div class="panel compare-panel">
+              <div class="panel-head">
+                <h3>Comparador A/B</h3>
+                <span class="muted small" id="cmp-hint">Comprime un vídeo para compararlo con el original</span>
+              </div>
+              <div id="compare-root"></div>
+            </div>
+
+            <div class="lab-bottom">
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>Curva tasa-distorsión</h3>
+                  <div class="seg" id="rd-metric" role="radiogroup" aria-label="Métrica">
+                    <button type="button" class="on" data-m="psnr">PSNR</button><button type="button" data-m="ssim">SSIM</button>
+                  </div>
+                </div>
+                <div id="rd-chart" class="rd-chart"></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <h3>Resultados</h3>
+                </div>
+                <div class="table-wrap">
+                  <table id="lab-results">
+                    <thead><tr><th>Códec</th><th class="num">CRF</th><th class="num">Alto</th><th class="num">Tamaño</th><th class="num">Bitrate</th><th class="num">Ratio</th><th class="num">PSNR</th><th class="num">SSIM</th><th></th></tr></thead>
+                    <tbody></tbody>
+                  </table>
+                  <p class="empty" id="results-empty">Aún no hay resultados.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== STREAMING ===================== -->
+      <section id="tab-stream" class="view" aria-label="Streaming adaptativo">
+        <div class="panel">
+          <div class="panel-head"><h3>Streaming adaptativo HLS</h3></div>
+          <p class="muted intro">El vídeo llega por segmentos y el reproductor elige la calidad según el ancho de banda disponible. Para verlo en acción, limita la red desde las herramientas de desarrollo del navegador (Network → Fast 4G / 3G).</p>
+          <div class="stream-form">
+            <label class="field grow"><span>Dirección del stream (.m3u8)</span>
+              <input id="hls-url" type="url" list="hls-samples" value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
+              <datalist id="hls-samples">
+                <option value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">Big Buck Bunny (Mux)</option>
+                <option value="https://bitdash-a.akamaihd.net/content/sintel/hls/playlist.m3u8">Sintel (Bitmovin)</option>
+                <option value="https://test-streams.mux.dev/tos_ismc/main.m3u8">Tears of Steel (Mux)</option>
+              </datalist>
+            </label>
+            <label class="field"><span>Calidad</span>
+              <select id="hls-level"><option value="-1">Automática</option></select>
+            </label>
+            <button id="hls-load" class="btn primary" type="button">Reproducir stream</button>
+          </div>
+          <dl class="readouts">
+            <div><dt>Calidad actual</dt><dd id="hls-cur">—</dd></div>
+            <div><dt>Ancho de banda estimado</dt><dd id="hls-bw">—</dd></div>
+            <div><dt>Buffer</dt><dd id="hls-buf">—</dd></div>
+            <div><dt>Cambios de calidad</dt><dd id="hls-sw">0</dd></div>
+          </dl>
+          <canvas id="hls-chart"></canvas>
+          <p class="legend"><span class="key k-bw"></span>Ancho de banda estimado <span class="key k-br"></span>Bitrate de la calidad elegida</p>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <main>
-    <!-- ======================= REPRODUCTOR (Eduardo) ======================= -->
-    <section id="tab-player" class="tab active">
-      <div class="player-layout">
-        <div class="stage">
-          <video id="video" controls playsinline crossorigin="anonymous"></video>
-          <div id="now-playing" class="now-playing">Abre un vídeo o audio para empezar</div>
-          <div id="metrics-badge" class="metrics" hidden></div>
-          <!-- TODO (compañero): visualizador de audio y vista YUV se dibujan aquí -->
-          <canvas id="viz-canvas" class="viz" height="120"></canvas>
-        </div>
-        <aside class="sidebar">
-          <label class="file-btn">+ Abrir archivos
-            <input id="file-input" type="file" accept="video/*,audio/*" multiple hidden />
-          </label>
-          <h3>Lista de reproducción</h3>
-          <ul id="playlist"></ul>
-          <p class="hint">Atajos: espacio · ← → · ↑ ↓ · F · M · N/P</p>
-        </aside>
-      </div>
-    </section>
-
-    <!-- =================== LABORATORIO (compañero) =================== -->
-    <section id="tab-lab" class="tab">
-      <div class="lab-grid">
-        <div class="card">
-          <h3>1. Vídeo de entrada</h3>
-          <input id="lab-input" type="file" accept="video/*" />
-          <p id="lab-input-info" class="hint"></p>
-
-          <h3>2. Parámetros</h3>
-          <label>Códec
-            <select id="lab-codec">
-              <option value="h264">H.264 / AVC (libx264) — inter-cuadro</option>
-              <option value="mpeg4">MPEG-4 Part 2 — inter-cuadro</option>
-              <option value="vp8">VP8 (libvpx) — inter-cuadro</option>
-              <option value="mjpeg">Motion JPEG — solo intra-cuadro</option>
-            </select>
-          </label>
-          <label>CRF (calidad): <b id="lab-crf-val">28</b>
-            <input id="lab-crf" type="range" min="10" max="51" value="28" />
-          </label>
-          <label>Altura
-            <select id="lab-height">
-              <option value="0">Original</option>
-              <option value="720">720p</option>
-              <option value="480" selected>480p</option>
-              <option value="240">240p</option>
-            </select>
-          </label>
-          <label>Duración a procesar (s)
-            <input id="lab-dur" type="number" min="1" max="60" value="8" />
-          </label>
-          <button id="lab-run" class="primary" disabled>Comprimir y medir</button>
-          <progress id="lab-progress" max="1" value="0" hidden></progress>
-          <p id="lab-status" class="hint">El motor (ffmpeg.wasm, ~30 MB) se carga la primera vez.</p>
-        </div>
-
-        <div class="card">
-          <h3>3. Resultados</h3>
-          <table id="lab-results">
-            <thead><tr><th>Códec</th><th>CRF</th><th>Altura</th><th>Tamaño</th><th>Ratio</th><th>PSNR (dB)</th><th>SSIM</th><th></th></tr></thead>
-            <tbody></tbody>
-          </table>
-          <!-- TODO (compañero): comparador A/B con cortinilla -->
-          <div id="compare-root"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== STREAMING (Eduardo) ===================== -->
-    <section id="tab-stream" class="tab">
-      <div class="card">
-        <h3>Streaming adaptativo HLS</h3>
-        <div class="row">
-          <input id="hls-url" type="url" value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" />
-          <button id="hls-load" class="primary">Reproducir en el reproductor</button>
-        </div>
-        <div class="row">
-          <label>Calidad
-            <select id="hls-level"><option value="-1">Automática (ABR)</option></select>
-          </label>
-          <span id="hls-info" class="hint"></span>
-        </div>
-        <canvas id="hls-chart" width="900" height="220"></canvas>
-        <p class="hint">Línea verde: ancho de banda estimado · Línea naranja: bitrate de la calidad elegida.</p>
-      </div>
-    </section>
-  </main>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
 
   <script type="module" src="/src/main.js"></script>
 </body>
