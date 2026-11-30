@@ -10,13 +10,28 @@
 //    await compress(file, { codec, crf, height, duration }, onProgress) -> { blob, ext, ms }
 //    await measure(file, blob, duration)                                -> { psnr, ssim }
 // ============================================================================
-import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { FFmpeg, FFFSType } from '@ffmpeg/ffmpeg';
 import { fetchFile } from '@ffmpeg/util';
 import coreURL from '@ffmpeg/core?url';
 import wasmURL from '@ffmpeg/core/wasm?url';
 
 let ffmpeg = null;
 let logLines = [];
+let mountedFile = null;
+
+// El vídeo de entrada NO se copia a la memoria de WebAssembly (límite ~2 GB):
+// se monta con WORKERFS y ffmpeg lo lee del disco por trozos, según lo necesita.
+// Así funcionan vídeos de varios GB.
+async function mountInput(file) {
+  const ff = await loadFFmpeg();
+  if (mountedFile !== file) {
+    if (mountedFile) await ff.unmount('/input');
+    else await ff.createDir('/input');
+    await ff.mount(FFFSType.WORKERFS, { files: [file] }, '/input');
+    mountedFile = file;
+  }
+  return `/input/${file.name}`;
+}
 
 export async function loadFFmpeg() {
   if (ffmpeg) return ffmpeg;
@@ -41,8 +56,7 @@ const CODECS = {
 
 export async function compress(file, { codec, crf, height, duration }, onProgress) {
   const ff = await loadFFmpeg();
-  const inName = 'in' + extOf(file.name);
-  await ff.writeFile(inName, await fetchFile(file));
+  const inName = await mountInput(file);
 
   const { ext, args } = CODECS[codec];
   const outName = `out.${ext}`;
@@ -64,7 +78,7 @@ export async function compress(file, { codec, crf, height, duration }, onProgres
 // scale2ref reescala el comprimido al tamaño del original para que sean comparables.
 export async function measure(file, compressedBlob, duration) {
   const ff = await loadFFmpeg();
-  const inName = 'in' + extOf(file.name);
+  const inName = await mountInput(file);
   await ff.writeFile('cmp.bin', await fetchFile(compressedBlob));
 
   logLines = [];
@@ -80,9 +94,4 @@ export async function measure(file, compressedBlob, duration) {
   const psnrRaw = text.match(/PSNR .*average:([\d.]+|inf)/)?.[1];
   const psnr = psnrRaw === 'inf' ? Infinity : parseFloat(psnrRaw);
   return { psnr, ssim };
-}
-
-function extOf(name) {
-  const m = name.match(/\.[a-z0-9]+$/i);
-  return m ? m[0].toLowerCase() : '.mp4';
 }
