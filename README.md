@@ -1,8 +1,8 @@
 # CodecLab Player
 
-Reproductor de contenido audiovisual con **laboratorio de compresión**: reproduce vídeo y audio local o en streaming HLS, comprime en el propio navegador con distintos códecs (ffmpeg.wasm) y mide la calidad resultante con **PSNR y SSIM**. Funciona como PWA: se instala y se usa sin conexión.
+**Reproductor multimedia** para música, vídeo, texto sincronizado y streaming. Lee las etiquetas y carátulas de las canciones, muestra la letra sincronizada (.lrc) y los subtítulos (.srt/.vtt), tiene ecualizador de 5 bandas, panel de información técnica y streaming adaptativo HLS. Permite **guardar sin conexión** en distintas calidades: comprime en el propio navegador (ffmpeg.wasm) e indica cuánto se ahorra y cuánta calidad se pierde. Se instala como app (PWA) y funciona sin conexión.
 
-Proyecto de prácticas · Multimedia · Grado en Ingeniería Informática · ESI Ciudad Real (UCLM) · Curso 2026-27
+Proyecto de prácticas · Multimedia · Grado en Ingeniería Informática · ESI Ciudad Real (UCLM) · Curso 2026-27 · Tema: **Reproductor de contenido audiovisual**
 
 ## Arrancar el proyecto
 
@@ -21,72 +21,91 @@ npm run preview    # probar la versión final (aquí sí funciona la PWA)
 
 | Requisito | Dónde |
 |---|---|
-| Descarga / actualización | PWA instalable (botón «Instalar app»), vídeos guardados en IndexedDB para usarlos sin conexión, descarga de los archivos comprimidos y aviso de versión nueva (`src/pwa.js`, `src/player/offline.js`) |
-| Comunicación | Streaming adaptativo HLS con gráfica de ancho de banda y lecturas en directo (`src/stream/hls.js`) |
-| Visualización / reproducción | Reproductor con controles propios, lista, velocidad, imagen en imagen, pantalla completa y espectro de audio (`src/player/player.js`, `src/viz/audio.js`) |
-| Interacción | Arrastrar y soltar, atajos de teclado, comparador A/B con cortinilla, zoom y paso de fotograma (`src/lab/compare.js`) |
-| Compresión | ffmpeg.wasm con H.264, MPEG-4 Part 2, VP8 y Motion JPEG, métricas PSNR/SSIM y curva tasa-distorsión (`src/lab/`) |
+| Visualización / reproducción | Biblioteca de música y vídeos, vista de música con carátula, letra sincronizada, subtítulos, controles propios, aleatorio/repetir, velocidad, imagen en imagen (`src/player/`) |
+| Interacción | Arrastrar y soltar, atajos de teclado, ecualizador, pulsar una línea de la letra para saltar, comparador A/B (`src/player/`, `src/viz/audio.js`) |
+| Comunicación | Streaming adaptativo HLS con gráfica de ancho de banda (`src/stream/hls.js`) |
+| Descarga / actualización | «Guardar sin conexión» en IndexedDB, descarga de archivos, PWA instalable con aviso de versión nueva (`src/player/offline.js`, `src/pwa.js`) |
+| Compresión | «Guardar sin conexión» en calidad Alta/Media/Ahorro (H.264, AAC, Opus) con PSNR/SSIM; banco de pruebas de códecs en «Avanzado» (`src/player/save.js`, `src/lab/`) |
+
+**Tipos de contenido multimedia que maneja:**
+- **Audio:** MP3, AAC/M4A, FLAC, OGG, Opus, WAV… con lectura de etiquetas ID3/MP4/Vorbis y carátula.
+- **Vídeo:** MP4/H.264, WebM/VP8-VP9… con miniatura automática.
+- **Texto sincronizado:** subtítulos SRT (se convierten a WebVTT) y VTT, y letras LRC estilo karaoke.
+- **Imagen:** carátulas de álbum y miniaturas.
+- **Streaming:** HLS (lista .m3u8 + segmentos).
 
 **Relación con el temario:**
-- Tema 1: métricas de calidad con referencia completa (PSNR, SSIM) y formatos de color.
-- Tema 2: ratio de compresión, medidas de error y curva tasa-distorsión.
-- Tema 3: compresión con pérdida y DCT. Los bloques de 8×8 se ven con zoom ×4 y en el modo «Diferencia».
-- Tema 4: estándares de vídeo y comparación intra-cuadro (MJPEG) frente a inter-cuadro (H.264/MPEG-4/VP8).
+- Tema 1: formatos de audio y vídeo, muestreo y canales, métricas de calidad (PSNR, SSIM).
+- Tema 2: ratio de compresión y medidas de error.
+- Tema 3: compresión con pérdida y DCT (visible con el comparador en «Avanzado»).
+- Tema 4: estándares MPEG (MP3/AAC, H.264/MPEG-4), intra frente a inter-cuadro y streaming.
 
-**Decisiones técnicas a explicar en la memoria:**
-- **Lectura del vídeo de entrada:** se monta con WORKERFS en lugar de copiarlo a la memoria de WebAssembly. Así funcionan archivos de varios GB (probado con 2,5 GB).
-- **Previsualización:** Chrome y Edge no reproducen MJPEG ni MPEG-4 Part 2. Para verlos se genera una copia H.264 casi sin pérdida (CRF 4) que conserva los artefactos. Las métricas y la descarga usan siempre el archivo real.
-- **Códecs descartados:** H.265 y VP9 no funcionan en el núcleo de un solo hilo de ffmpeg.wasm (H.265 se cuelga y VP9 falla por memoria). Usamos ese núcleo para no depender de las cabeceras COOP/COEP del servidor.
-- **Diseño visual:** los colores de cada códec salen de las barras de color SMPTE y se usan con el mismo significado en toda la app. La tipografía Barlow va empaquetada para que funcione sin conexión.
+**Decisiones técnicas para la memoria:**
+- **Un único `<video>` para audio y vídeo,** conectado a la Web Audio API: así el ecualizador y el espectro funcionan con todo lo que suena.
+- **Lectura de metadatos en el navegador** con music-metadata. No hace falta servidor y funciona sin conexión.
+- **Conversión de SRT a WebVTT al vuelo,** porque el navegador solo entiende WebVTT.
+- **Entrada a ffmpeg con WORKERFS** (sin copiarla a memoria), lo que permite trabajar con archivos de varios GB. Los vídeos de más de 10 minutos se guardan recortados para que la conversión no se eternice.
+- **Previsualización de MJPEG y MPEG-4 Part 2:** Chrome y Edge no los reproducen, así que se ven mediante una copia H.264 casi sin pérdida. Las métricas usan el archivo real.
+- **Códecs descartados:** H.265 y VP9 no funcionan en el núcleo de un solo hilo de ffmpeg.wasm. Se eligió ese núcleo para no depender de cabeceras COOP/COEP.
 
 ## Estructura y responsables
 
 ```
 src/
-  main.js              conecta todo (los dos)
-  ui.js                colores de códec, avisos, formatos       (los dos)
-  player/player.js     reproductor + controles + lista + atajos → Eduardo
-  player/offline.js    guardar sin conexión (IndexedDB)         → Eduardo
-  stream/hls.js        streaming HLS + gráfica                  → Eduardo
-  pwa.js               instalación / actualización              → Eduardo
-  lab/ffmpeg.js        motor de compresión + PSNR/SSIM          → compañero
-  lab/lab.js           interfaz del laboratorio                 → compañero
-  lab/compare.js       comparador A/B (cortinilla, zoom, diff)  → compañero
-  lab/rdchart.js       curva tasa-distorsión (SVG)              → compañero
-  viz/audio.js         espectro + ecualizador                   → compañero
-  viz/yuv.js           vista Y/Cb/Cr (si da tiempo)             → compañero
+  main.js              conecta todo                                    (los dos)
+  ui.js                colores, avisos, formatos                       (los dos)
+  player/player.js     reproductor, biblioteca, controles, subtítulos  → Eduardo
+  player/music.js      vista de música y letra sincronizada            → Eduardo
+  player/info.js       panel de información técnica                    → Eduardo
+  player/offline.js    biblioteca sin conexión (IndexedDB)             → Eduardo
+  player/save.js       «Guardar sin conexión» (calidades + resultado)  → Eduardo
+  media/metadata.js    etiquetas, carátulas, miniaturas                → Eduardo
+  media/text.js        SRT→WebVTT, LRC                                 → Eduardo
+  stream/hls.js        streaming HLS + gráfica                         → Eduardo
+  pwa.js               instalación / actualización                     → Eduardo
+  audio/engine.js      grafo Web Audio + ecualizador                   → compañero
+  viz/audio.js         espectro + curva del ecualizador                → compañero
+  lab/ffmpeg.js        motor de conversión + PSNR/SSIM                 → compañero
+  lab/lab.js           «Avanzado»: banco de pruebas de códecs          → compañero
+  lab/compare.js       comparador A/B                                  → compañero
+  lab/rdchart.js       curva tasa-distorsión                           → compañero
 ```
-
-Cada archivo empieza con su lista de `TODO` y pistas para hacerlos.
 
 ### Contrato entre módulos (no cambiarlo sin avisar al otro)
 ```js
-player.play({ id, label, src, kind, blob?, metrics? })  // kind: 'file' | 'hls' | 'lab'
+player.play({ id, label, src, kind, media, blob?, title?, artist?, cover?, subtitles?, lyrics?, metrics? })
+// kind: 'file' | 'hls' | 'lab' | 'copy'   media: 'audio' | 'video' | 'hls'
 player.add(item)
-player.on('change' | 'remove' | 'render-item', fn)
+player.on('change' | 'update' | 'remove' | 'render-item' | 'text', fn)
 player.setSourceHandler(kind, (video, item) => cleanupFn)
 player.video   // el <video>, para los visualizadores
 ```
 
 ## Reparto de tareas
 
-**Ya hecho:** controles propios del reproductor, arrastrar y soltar, velocidad, imagen en imagen, instalación como app, descarga de resultados, streams de ejemplo y lecturas de HLS, comparador A/B completo (cortinilla, zoom, modo diferencia, paso de fotograma) y curva tasa-distorsión con barrido de CRF.
+**Ya hecho:**
+- Biblioteca con música, vídeos y streams.
+- Etiquetas y carátulas.
+- Vista de música con letra sincronizada.
+- Subtítulos SRT/VTT.
+- Aleatorio y repetir.
+- Ecualizador de 5 bandas con curva de respuesta.
+- Información técnica.
+- «Guardar sin conexión» con 3 calidades y comparador.
+- Streaming HLS, PWA y banco de pruebas en «Avanzado».
 
-**Eduardo: reproducción, comunicación y descarga**
-- [ ] Subtítulos WebVTT (botón CC)
-- [ ] Media Session API (teclas multimedia y controles del sistema)
-- [ ] Recordar la posición de reproducción de cada archivo y añadir los modos repetir/aleatorio
-- [ ] Marcar los cambios de calidad en la gráfica HLS
+**Eduardo**
+- [ ] Media Session API: carátula y controles en el sistema operativo y la pantalla de bloqueo del móvil
+- [ ] Recordar la posición de reproducción de cada archivo
 - [ ] Mostrar el espacio usado (`navigator.storage.estimate()`)
 - [ ] Desplegar en Netlify/Vercel
 
-**Compañero: compresión y análisis**
-- [ ] Ecualizador con BiquadFilterNode y modo forma de onda en el panel de espectro
-- [ ] Exportar los resultados a CSV y la curva como PNG (para la memoria)
-- [ ] Botón «Cancelar» durante la compresión
-- [ ] *(Si da tiempo)* Vista Y/Cb/Cr (`src/viz/yuv.js`) o un mapa de calor del error en el comparador
+**Compañero**
+- [ ] Guardar el ajuste del ecualizador en localStorage
+- [ ] Modo forma de onda en el panel del ecualizador
+- [ ] En «Avanzado»: exportar resultados a CSV y la curva a PNG (para la memoria)
 
-**Opcional si sobra tiempo:** «Ver juntos», con reproducción sincronizada entre dos equipos usando PeerJS (WebRTC).
+**Para la demo (los dos):** preparad 2 o 3 canciones con carátula y su `.lrc`, un vídeo corto con su `.srt` y un vídeo con mucho detalle para «Guardar sin conexión» y el comparador. Tenedlo todo en local.
 
 ### Memoria (PDF, 12 páginas como máximo)
 | Apartado | Quién |

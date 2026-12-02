@@ -4,14 +4,21 @@
 import './style.css';
 import { Player } from './player/player.js';
 import { initOffline } from './player/offline.js';
+import { initMusicView } from './player/music.js';
+import { initInfo } from './player/info.js';
+import { initSave } from './player/save.js';
+import { AudioEngine } from './audio/engine.js';
+import { initAudioViz } from './viz/audio.js';
 import { initStream } from './stream/hls.js';
 import { initLab } from './lab/lab.js';
-import { initAudioViz } from './viz/audio.js';
 import { initPWA } from './pwa.js';
 import { initRanges } from './ui.js';
 
-const player = new Player(document.getElementById('video'));
+const video = document.getElementById('video');
+const engine = new AudioEngine(video);
+const player = new Player(video);
 
+// --- Navegación entre secciones
 function showTab(name) {
   document.querySelectorAll('.rail button').forEach((b) => {
     const on = b.dataset.tab === name;
@@ -24,9 +31,25 @@ function showTab(name) {
 document.querySelectorAll('.rail button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 if (['player', 'lab', 'stream'].includes(location.hash.slice(1))) showTab(location.hash.slice(1));
 
+// --- Pestañas del panel de herramientas (ecualizador / información técnica)
+const info = initInfo(player, engine);
+document.getElementById('tools-tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  b.parentElement.querySelectorAll('button').forEach((x) => {
+    x.classList.toggle('on', x === b);
+    x.setAttribute('aria-selected', String(x === b));
+  });
+  document.querySelectorAll('.tool').forEach((t) => (t.hidden = t.dataset.tool !== b.dataset.t));
+  document.getElementById('eq-preset-wrap').hidden = b.dataset.t !== 'eq';
+  info.render();
+});
+
 initRanges();
 initOffline(player);
+initMusicView(player, engine);
+initAudioViz(engine, document.getElementById('viz-canvas'));
+initSave(player);
 initStream(player, { onPlay: () => showTab('player') });
 initLab(player, { onPlay: () => showTab('player') });
-initAudioViz(player, document.getElementById('viz-canvas'));
 initPWA();

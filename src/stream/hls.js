@@ -30,6 +30,7 @@ export function initStream(player, { onPlay }) {
   player.setSourceHandler('hls', (video, item) => {
     if (!Hls.isSupported()) { video.src = item.src; return null; } // Safari lo soporta de forma nativa
     hls = new Hls();
+    item.hls = hls; // para el panel de información técnica
     hls.loadSource(item.src);
     hls.attachMedia(video);
     samples = [];
@@ -60,7 +61,7 @@ export function initStream(player, { onPlay }) {
       draw();
     }, 1000);
 
-    return () => { clearInterval(timer); hls.destroy(); hls = null; };
+    return () => { clearInterval(timer); hls.destroy(); hls = null; item.hls = null; };
   });
 
   // Mensaje inicial en la gráfica
@@ -80,7 +81,7 @@ export function initStream(player, { onPlay }) {
     if (!url) return;
     let label = url.split('/').filter(Boolean).slice(-2).join('/');
     try { label = `${new URL(url).hostname} · ${url.split('/').pop()}`; } catch { /* URL relativa */ }
-    player.play({ id: url, label, src: url, kind: 'hls' });
+    player.play({ id: url, label, title: label, src: url, kind: 'hls', media: 'hls' });
     onPlay();
   });
 

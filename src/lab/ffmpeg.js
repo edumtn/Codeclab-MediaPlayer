@@ -9,6 +9,8 @@
 //    await loadFFmpeg(onLog)
 //    await compress(file, { codec, crf, height, duration }, onProgress) -> { blob, preview, ext, ms, fps }
 //    await measure(file, blob, duration)                                -> { psnr, ssim }
+//    await convert(file, media, preset, { limit }, onProgress)          -> { blob, ext, mime, ms }
+//    cancel()  -> detiene lo que esté haciendo ffmpeg (se recarga en la siguiente llamada)
 // ============================================================================
 import { FFmpeg, FFFSType } from '@ffmpeg/ffmpeg';
 import { fetchFile } from '@ffmpeg/util';
@@ -22,8 +24,14 @@ let mountedFile = null;
 // El vídeo de entrada NO se copia a la memoria de WebAssembly (límite ~2 GB):
 // se monta con WORKERFS y ffmpeg lo lee del disco por trozos, según lo necesita.
 // Así funcionan vídeos de varios GB.
-async function mountInput(file) {
+const asFile = new WeakMap(); // WORKERFS necesita objetos File (con nombre), no Blob
+async function mountInput(blob) {
   const ff = await loadFFmpeg();
+  let file = blob;
+  if (!(blob instanceof File)) {
+    if (!asFile.has(blob)) asFile.set(blob, new File([blob], `entrada.${(blob.type.split('/')[1] || 'bin').replace(/^x-/, '')}`, { type: blob.type }));
+    file = asFile.get(blob);
+  }
   if (mountedFile !== file) {
     if (mountedFile) await ff.unmount('/input');
     else await ff.createDir('/input');
@@ -108,4 +116,58 @@ export async function measure(file, compressedBlob, duration) {
   const psnrRaw = text.match(/PSNR .*average:([\d.]+|inf)/)?.[1];
   const psnr = psnrRaw === 'inf' ? Infinity : parseFloat(psnrRaw);
   return { psnr, ssim };
+}
+
+// ---------------------------------------------------------------------------
+//  Calidades de «Guardar sin conexión» (lo que ve el usuario en el reproductor)
+// ---------------------------------------------------------------------------
+export const SAVE_PRESETS = {
+  video: [
+    { id: 'alta', name: 'Alta', desc: 'Hasta 720p, H.264 + AAC 160 kbps', height: 720, crf: 23, audio: '160k' },
+    { id: 'media', name: 'Media', desc: 'Hasta 480p, H.264 + AAC 128 kbps', height: 480, crf: 28, audio: '128k' },
+    { id: 'ahorro', name: 'Ahorro de datos', desc: 'Hasta 360p, H.264 + AAC 96 kbps', height: 360, crf: 33, audio: '96k' },
+  ],
+  audio: [
+    { id: 'alta', name: 'Alta', desc: 'AAC a 192 kbps', codec: 'aac', kbps: 192 },
+    { id: 'estandar', name: 'Estándar', desc: 'AAC a 128 kbps', codec: 'aac', kbps: 128 },
+    { id: 'ahorro', name: 'Ahorro de datos', desc: 'Opus a 64 kbps', codec: 'opus', kbps: 64 },
+  ],
+};
+
+export async function convert(file, media, preset, { limit } = {}, onProgress) {
+  const ff = await loadFFmpeg();
+  const inName = await mountInput(file);
+  const cut = limit ? ['-t', String(limit)] : [];
+  let args, ext, mime;
+  if (media === 'audio') {
+    if (preset.codec === 'opus') { ext = 'webm'; mime = 'audio/webm'; args = ['-c:a', 'libopus', '-b:a', `${preset.kbps}k`]; }
+    else { ext = 'm4a'; mime = 'audio/mp4'; args = ['-c:a', 'aac', '-b:a', `${preset.kbps}k`]; }
+    args = ['-vn', '-map_metadata', '0', ...args];
+  } else {
+    ext = 'mp4'; mime = 'video/mp4';
+    // min(ih, altura): nunca se amplía un vídeo que ya es más pequeño
+    args = ['-vf', `scale=-2:min(ih\\,${preset.height})`, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', String(preset.crf),
+      '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', preset.audio, '-movflags', '+faststart'];
+  }
+  const outName = `save.${ext}`;
+  const progressCb = ({ progress }) => onProgress?.(Math.min(1, Math.max(0, progress)));
+  ff.on('progress', progressCb);
+  logLines = [];
+  const t0 = performance.now();
+  try {
+    const code = await ff.exec(['-i', inName, ...cut, ...args, outName]);
+    if (code !== 0) throw new Error(logLines.slice(-3).join(' '));
+  } finally {
+    ff.off('progress', progressCb);
+  }
+  const data = await ff.readFile(outName);
+  await ff.deleteFile(outName);
+  return { blob: new Blob([data.buffer], { type: mime }), ext, mime, ms: performance.now() - t0 };
+}
+
+export function cancel() {
+  if (!ffmpeg) return;
+  ffmpeg.terminate();
+  ffmpeg = null;
+  mountedFile = null;
 }

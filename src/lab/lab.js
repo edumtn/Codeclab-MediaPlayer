@@ -1,5 +1,6 @@
 // ============================================================================
-//  LABORATORIO DE COMPRESIÓN (interfaz) — responsable: compañero
+//  AVANZADO: BANCO DE PRUEBAS DE CÓDECS — responsable: compañero
+//  (Sección secundaria. Lo que ve el usuario normal es «Guardar sin conexión».)
 // ----------------------------------------------------------------------------
 //  Flujo: elegir vídeo -> parámetros -> comprimir -> medir PSNR/SSIM ->
 //         fila en la tabla + punto en la curva + comparador A/B.
@@ -87,7 +88,7 @@ export function initLab(player, { onPlay }) {
         const origPart = fileDuration ? file.size * Math.min(1, p.duration / fileDuration) : file.size;
         const label = `${file.name.replace(/\.[^.]+$/, '')} (${CODECS[p.codec].name}, CRF ${p.crf}).${ext}`;
         const r = { ...p, id: crypto.randomUUID(), size: blob.size, bitrate: (blob.size * 8) / p.duration / 1000, ratio: origPart / blob.size, psnr, ssim, ms, fps };
-        r.item = { id: r.id, label, src: URL.createObjectURL(preview || blob), kind: 'lab', blob, preview, metrics: { ...p, size: blob.size, psnr, ssim } };
+        r.item = { id: r.id, label, src: URL.createObjectURL(preview || blob), kind: 'lab', media: 'video', ext, blob, preview, metrics: { ...p, size: blob.size, psnr, ssim } };
         player.add(r.item);
         results.push(r);
         last = r;
