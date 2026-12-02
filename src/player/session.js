@@ -10,7 +10,7 @@
 // ============================================================================
 import { paletteFromImage } from '../media/palette.js';
 
-const DEFAULT = { accent: '#4cc4d6', deep: '#262b34' };
+const DEFAULT = { accent: '#f0a33a', deep: '#1d2027' };
 
 export function initSession(player) {
   const v = player.video;

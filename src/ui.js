@@ -1,13 +1,13 @@
 // Utilidades de interfaz compartidas por todos los módulos.
 
-// Metadatos de cada códec: nombre visible y color (barras SMPTE, ver style.css)
+// Metadatos de cada códec: nombre visible y color (mismo significado en toda la app, ver style.css)
 export const CODECS = {
-  h264: { name: 'H.264', long: 'H.264 / AVC', color: 'var(--c-h264)', hex: '#e5cf4a' },
-  mpeg4: { name: 'MPEG-4', long: 'MPEG-4 Part 2', color: 'var(--c-mpeg4)', hex: '#5a78e0' },
-  vp8: { name: 'VP8', long: 'VP8', color: 'var(--c-vp8)', hex: '#5bc06a' },
-  mjpeg: { name: 'MJPEG', long: 'Motion JPEG', color: 'var(--c-mjpeg)', hex: '#c65bb6' },
-  aac: { name: 'AAC', long: 'AAC', color: 'var(--c-h264)', hex: '#e5cf4a' },
-  opus: { name: 'Opus', long: 'Opus', color: 'var(--c-vp8)', hex: '#5bc06a' },
+  h264: { name: 'H.264', long: 'H.264 / AVC', color: 'var(--c-h264)', hex: '#6fa8f5' },
+  mpeg4: { name: 'MPEG-4', long: 'MPEG-4 Part 2', color: 'var(--c-mpeg4)', hex: '#a98bf0' },
+  vp8: { name: 'VP8', long: 'VP8', color: 'var(--c-vp8)', hex: '#5dc596' },
+  mjpeg: { name: 'MJPEG', long: 'Motion JPEG', color: 'var(--c-mjpeg)', hex: '#e87a9b' },
+  aac: { name: 'AAC', long: 'AAC', color: 'var(--accent)', hex: '#f0a33a' },
+  opus: { name: 'Opus', long: 'Opus', color: 'var(--c-vp8)', hex: '#5dc596' },
 };
 
 export function fmtTime(s) {

@@ -68,8 +68,8 @@ export function initStream(player, { onPlay }) {
   requestAnimationFrame(() => {
     const dpr = devicePixelRatio;
     canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
-    ctx.font = `${14 * dpr}px Barlow, sans-serif`;
-    ctx.fillStyle = '#9aa3b2';
+    ctx.font = `${14 * dpr}px 'IBM Plex Sans', sans-serif`;
+    ctx.fillStyle = '#9399a6';
     ctx.textAlign = 'center';
     ctx.fillText('Reproduce un stream para ver cómo se adapta la calidad al ancho de banda', canvas.width / 2, canvas.height / 2);
   });
@@ -95,8 +95,8 @@ export function initStream(player, { onPlay }) {
     const x = (i) => pad.l + (i / 119) * (W - pad.l - pad.r);
     const y = (v) => H - pad.b - (v / max) * (H - pad.t - pad.b);
 
-    ctx.font = `${11 * dpr}px Barlow, sans-serif`;
-    ctx.fillStyle = '#9aa3b2';
+    ctx.font = `${11 * dpr}px 'IBM Plex Sans', sans-serif`;
+    ctx.fillStyle = '#9399a6';
     ctx.strokeStyle = '#ffffff14';
     ctx.lineWidth = dpr;
     for (let g = 0; g <= 4; g++) {
@@ -106,7 +106,7 @@ export function initStream(player, { onPlay }) {
     }
     ctx.fillText('últimos 2 minutos', pad.l, H - 5 * dpr);
 
-    for (const [key, color] of [['bw', '#4cc4d6'], ['br', '#e5cf4a']]) {
+    for (const [key, color] of [['bw', '#6fa8f5'], ['br', '#f0a33a']]) {
       ctx.strokeStyle = color;
       ctx.lineWidth = 2 * dpr;
       ctx.beginPath();

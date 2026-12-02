@@ -184,6 +184,6 @@ Como cada uno toca sus propios archivos, los conflictos deberían ser raros. Si 
 - [music-metadata](https://github.com/Borewit/music-metadata): etiquetas y carátulas.
 - [Media Session API (W3C)](https://www.w3.org/TR/mediasession/): integración con el sistema.
 - [Web Interface Guidelines (Vercel)](https://github.com/vercel-labs/web-interface-guidelines): auditoría de interfaz.
-- [Barlow](https://fontsource.org/fonts/barlow) (Fontsource): tipografía empaquetada.
+- [IBM Plex Sans](https://fontsource.org/fonts/ibm-plex-sans) (Fontsource): tipografía empaquetada.
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox): service worker y manifiesto.
 - Web Audio API, Media Session API y Cache Storage, nativas del navegador.

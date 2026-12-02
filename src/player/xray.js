@@ -13,7 +13,7 @@ import { analyzeVideo, chromaOf, LIMIT } from '../analysis/video.js';
 import { analyzeAudio, cutoffVerdict } from '../analysis/audio.js';
 import { fmtTime, fmtNum, fmtBytes } from '../ui.js';
 
-const C = { I: '#e5cf4a', P: '#4cc4d6', B: '#c65bb6', clip: '#e0574f' };
+const C = { I: '#f0a33a', P: '#6fa8f5', B: '#a98bf0', clip: '#e5604f' };
 
 export function initXray(player) {
   const $ = (id) => document.getElementById(id);
@@ -98,7 +98,7 @@ export function initXray(player) {
     return `
       <div class="xray-head">
         <h4>Bitrate a lo largo del tiempo${d.limited ? ` <small>(primeros ${LIMIT / 60} min)</small>` : ''}</h4>
-        <p class="legend"><span class="key" style="background:var(--accent)"></span>Bitrate <span class="key tick" style="background:${C.I}"></span>Fotograma clave <span class="key tick" style="background:${C.B}"></span>Cambio de escena</p>
+        <p class="legend"><span class="key" style="background:var(--data)"></span>Bitrate <span class="key tick" style="background:${C.I}"></span>Fotograma clave <span class="key tick" style="background:${C.B}"></span>Cambio de escena</p>
       </div>
       <canvas class="xray-canvas" role="img" aria-label="Gráfica de bitrate; pulsa para saltar a ese momento"></canvas>
       <div class="moments">
@@ -170,7 +170,8 @@ export function initXray(player) {
     const { ctx, W, H, dpr } = setup(canvas);
     const dur = d.duration || v.duration || 1;
     const prog = Number.isFinite(v.duration) && v.duration ? v.currentTime / v.duration : 0;
-    const played = getComputedStyle(document.documentElement).getPropertyValue('--dyn').trim() || '#4cc4d6';
+    // Audio: color de la carátula. Vídeo: azul de datos (el ámbar ya marca los fotogramas clave)
+    const played = d.kind === 'video' ? '#6fa8f5' : getComputedStyle(document.documentElement).getPropertyValue('--dyn').trim() || '#f0a33a';
     const base = mini ? '#ffffff59' : '#ffffff2e';
 
     if (d.kind === 'audio') {
@@ -217,8 +218,8 @@ export function initXray(player) {
       if (d.keyTimes.length < 400) for (const t of d.keyTimes) tick(t, C.I, mini ? H * 0.5 : 8 * dpr);
       for (const t of d.sceneCuts) tick(t, C.B, mini ? H : 14 * dpr);
       if (!mini) {
-        ctx.font = `${10 * dpr}px Barlow, sans-serif`;
-        ctx.fillStyle = '#9aa3b2';
+        ctx.font = `${10 * dpr}px 'IBM Plex Sans', sans-serif`;
+        ctx.fillStyle = '#9399a6';
         ctx.fillText(kbpsTxt(d.maxKbps), 4 * dpr, 11 * dpr);
         ctx.fillText('0:00', 2 * dpr, H - 2 * dpr);
         const end = fmtTime(d.duration);
@@ -245,8 +246,8 @@ export function initXray(player) {
     ctx.beginPath(); ctx.moveTo(0, H - 14 * dpr);
     for (let k = 1; k < db.length; k += 2) ctx.lineTo(X(k * hzPerBin), Math.min(H - 14 * dpr, Y(db[k])));
     ctx.lineTo(W, H - 14 * dpr); ctx.closePath();
-    ctx.fillStyle = 'rgba(76,196,214,.45)'; ctx.fill();
-    ctx.font = `${10 * dpr}px Barlow, sans-serif`; ctx.fillStyle = '#9aa3b2';
+    ctx.fillStyle = 'rgba(111,168,245,.45)'; ctx.fill();
+    ctx.font = `${10 * dpr}px 'IBM Plex Sans', sans-serif`; ctx.fillStyle = '#9399a6';
     for (let k = 5000; k < nyq; k += 5000) ctx.fillText(`${k / 1000}k`, X(k) + 3 * dpr, H - 3 * dpr);
     if (d.cutoff?.status === 'cut') {
       ctx.fillStyle = C.clip;

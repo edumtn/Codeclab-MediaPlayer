@@ -68,8 +68,8 @@ export function initAudioViz(engine, canvas) {
     ctx.clearRect(0, 0, W, H);
 
     // rejilla de frecuencias
-    ctx.font = `${10 * dpr}px Barlow, sans-serif`;
-    ctx.fillStyle = '#9aa3b2';
+    ctx.font = `${10 * dpr}px 'IBM Plex Sans', sans-serif`;
+    ctx.fillStyle = '#9399a6';
     ctx.strokeStyle = '#ffffff12';
     ctx.lineWidth = dpr;
     for (const f of [50, 100, 200, 500, 1000, 2000, 5000, 10000]) {
@@ -95,8 +95,8 @@ export function initAudioViz(engine, canvas) {
       ctx.lineTo(W, H - 14 * dpr);
       ctx.closePath();
       const g = ctx.createLinearGradient(0, 0, 0, H);
-      g.addColorStop(0, 'rgba(76,196,214,.75)');
-      g.addColorStop(1, 'rgba(76,196,214,.08)');
+      g.addColorStop(0, 'rgba(111,168,245,.75)');
+      g.addColorStop(1, 'rgba(111,168,245,.08)');
       ctx.fillStyle = g;
       ctx.fill();
     }

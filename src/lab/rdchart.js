@@ -53,7 +53,7 @@ export function renderRD(el, results, metric = 'psnr') {
     const col = CODECS[c].hex;
     svg += `<polyline fill="none" stroke="${col}" stroke-width="2" points="${s.map((r) => `${X(r.bitrate)},${Y(r[metric])}`).join(' ')}"/>`;
     for (const r of s) {
-      svg += `<circle cx="${X(r.bitrate)}" cy="${Y(r[metric])}" r="4" fill="${col}" stroke="#262b34" stroke-width="2"><title>${CODECS[c].name}, CRF ${r.crf}: ${Math.round(r.bitrate)} kbps, ${metric.toUpperCase()} ${fmtY(r[metric])}</title></circle>`;
+      svg += `<circle cx="${X(r.bitrate)}" cy="${Y(r[metric])}" r="4" fill="${col}" stroke="#1d2027" stroke-width="2"><title>${CODECS[c].name}, CRF ${r.crf}: ${Math.round(r.bitrate)} kbps, ${metric.toUpperCase()} ${fmtY(r[metric])}</title></circle>`;
       svg += `<text x="${X(r.bitrate) + 6}" y="${Y(r[metric]) - 7}" style="font-size:10px">${r.crf}</text>`;
     }
   }
