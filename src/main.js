@@ -7,6 +7,8 @@ import { initOffline } from './player/offline.js';
 import { initMusicView } from './player/music.js';
 import { initInfo } from './player/info.js';
 import { initSave } from './player/save.js';
+import { initXray } from './player/xray.js';
+import { initSession } from './player/session.js';
 import { AudioEngine } from './audio/engine.js';
 import { initAudioViz } from './viz/audio.js';
 import { initStream } from './stream/hls.js';
@@ -31,8 +33,9 @@ function showTab(name) {
 document.querySelectorAll('.rail button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
 if (['player', 'lab', 'stream'].includes(location.hash.slice(1))) showTab(location.hash.slice(1));
 
-// --- Pestañas del panel de herramientas (ecualizador / información técnica)
+// --- Pestañas del panel de herramientas (radiografía / ecualizador / información técnica)
 const info = initInfo(player, engine);
+const xray = initXray(player);
 document.getElementById('tools-tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -43,6 +46,7 @@ document.getElementById('tools-tabs').addEventListener('click', (e) => {
   document.querySelectorAll('.tool').forEach((t) => (t.hidden = t.dataset.tool !== b.dataset.t));
   document.getElementById('eq-preset-wrap').hidden = b.dataset.t !== 'eq';
   info.render();
+  xray.redraw();
 });
 
 initRanges();
@@ -50,6 +54,7 @@ initOffline(player);
 initMusicView(player, engine);
 initAudioViz(engine, document.getElementById('viz-canvas'));
 initSave(player);
+initSession(player);
 initStream(player, { onPlay: () => showTab('player') });
 initLab(player, { onPlay: () => showTab('player') });
 initPWA();

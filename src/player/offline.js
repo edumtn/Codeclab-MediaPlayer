@@ -15,7 +15,7 @@ import { icon } from '../ui.js';
 const PREFIX = 'media:';
 
 // Campos que no sobreviven a una recarga (URL blob:) o que se recalculan
-const VOLATILE = ['src', 'cover', 'hls', 'enriched'];
+const VOLATILE = ['src', 'cover', 'hls', 'enriched', 'xray', 'palette'];
 
 export async function saveItem(item) {
   const data = Object.fromEntries(Object.entries(item).filter(([k]) => !VOLATILE.includes(k)));
@@ -53,6 +53,7 @@ export async function initOffline(player) {
   });
 
   player.on('remove', (item) => { if (item.offline) del(PREFIX + item.id); });
+  player.on('restore', (item) => { if (item.offline) saveItem(item); }); // «Deshacer» tras quitar
 
   // Al arrancar, recuperar lo guardado
   for (const key of await keys()) {

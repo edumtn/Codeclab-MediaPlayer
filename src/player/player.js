@@ -143,6 +143,10 @@ export class Player {
     }
     this.render();
     this.emit('remove', item);
+    toast(`«${this.title(item)}» quitado de la biblioteca.`, {
+      action: 'Deshacer', timeout: 6000,
+      onAction: () => { this.items.push(item); this.render(); this.emit('restore', item); },
+    });
   }
 
   title(item) { return item.title || item.label.replace(/\.[^.]+$/, ''); }
@@ -212,7 +216,7 @@ export class Player {
       this.video.append(track);
       track.track.mode = item.subsOn ? 'showing' : 'hidden';
       // Subir los subtítulos para que no tapen la barra de controles
-      track.addEventListener('load', () => { for (const cue of track.track.cues) { cue.snapToLines = true; cue.line = -4; } });
+      track.addEventListener('load', () => { for (const cue of track.track.cues) { cue.snapToLines = true; cue.line = -5; } });
     }
     cc.setAttribute('aria-pressed', String(!!item?.subsOn));
     this.emit('text', item);
@@ -255,7 +259,7 @@ export class Player {
       li.classList.toggle('current', item.id === this.current?.id);
       if (item.metrics?.codec) li.style.setProperty('--c', CODECS[item.metrics.codec]?.color);
       const art = item.cover || item.thumb;
-      li.innerHTML = `<span class="art ${item.media}">${art ? `<img alt="" src="${art}">` : icon[item.media] ?? ''}</span>
+      li.innerHTML = `<span class="art ${item.media}">${art ? `<img alt="" width="44" height="44" loading="lazy" src="${art}">` : icon[item.media] ?? ''}</span>
         <span class="name"></span><span class="item-actions"></span>`;
       const name = li.querySelector('.name');
       name.textContent = this.title(item);

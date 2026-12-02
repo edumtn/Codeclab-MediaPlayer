@@ -8,13 +8,14 @@
   <title>CodecLab Player</title>
 </head>
 <body>
+  <a class="skip-link" href="#main">Saltar al contenido</a>
   <div class="app">
     <!-- ============ Cabecera ============ -->
     <header class="masthead">
       <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="brand">
-        <img src="/icon.svg" alt="" width="28" height="28" />
-        <span>CodecLab</span>
+        <img src="/icon.svg" alt="" width="28" height="28" fetchpriority="high" />
+        <span translate="no">CodecLab</span>
       </div>
       <p class="brand-sub">Reproductor multimedia: música, vídeo, subtítulos y streaming</p>
       <button id="install-btn" class="btn ghost small" hidden>Instalar app</button>
@@ -23,20 +24,20 @@
     <!-- ============ Navegación ============ -->
     <nav class="rail" aria-label="Secciones">
       <button data-tab="player" class="active" aria-current="page">
-        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" class="fill"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z" class="fill"/></svg>
         <span>Reproductor</span>
       </button>
       <button data-tab="stream">
-        <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1.2" class="fill"/><path d="M12 13.5V20"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0M8.5 12a3.5 3.5 0 0 1 7 0"/><circle cx="12" cy="12" r="1.2" class="fill"/><path d="M12 13.5V20"/></svg>
         <span>Streaming</span>
       </button>
       <button data-tab="lab">
-        <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/></svg>
         <span>Avanzado</span>
       </button>
     </nav>
 
-    <main>
+    <main id="main" tabindex="-1">
       <!-- ===================== REPRODUCTOR ===================== -->
       <section id="tab-player" class="view active" aria-label="Reproductor">
         <div class="player-grid">
@@ -47,7 +48,7 @@
               <!-- Vista de música: carátula, datos y letra sincronizada -->
               <div id="music-view" class="music-view" hidden>
                 <div class="music-bg" id="music-bg"></div>
-                <div class="music-cover"><img id="music-cover" alt="" /><div class="cover-fallback" id="cover-fallback"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></div></div>
+                <div class="music-cover"><img id="music-cover" alt="Carátula" width="512" height="512" /><div class="cover-fallback" id="cover-fallback"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></div></div>
                 <div class="music-text">
                   <h2 id="music-title"></h2>
                   <p id="music-artist" class="muted"></p>
@@ -67,33 +68,34 @@
 
               <div class="controls" id="controls">
                 <div class="seek" id="seek">
+                  <canvas id="seek-map" class="seek-map" aria-hidden="true"></canvas>
                   <div class="seek-buffer" id="seek-buffer"></div>
                   <div class="seek-fill" id="seek-fill"></div>
                   <div class="seek-tip" id="seek-tip">0:00</div>
                   <input id="seek-input" type="range" min="0" max="1000" value="0" step="1" aria-label="Posición" />
                 </div>
                 <div class="controls-row">
-                  <button class="icon" id="c-shuffle" title="Aleatorio" aria-label="Aleatorio" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 7h3.5c2 0 3 1 4.5 5s2.5 5 4.5 5H20M4 17h3.5c1.3 0 2.2-.4 3-1.5M14 8.5c.8-1.1 1.7-1.5 3-1.5H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg></button>
-                  <button class="icon" id="c-prev" title="Anterior (P)" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M6 5v14" /><path d="M18 6v12l-9-6z" class="fill"/></svg></button>
+                  <button class="icon" id="c-shuffle" title="Aleatorio" aria-label="Aleatorio" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h3.5c2 0 3 1 4.5 5s2.5 5 4.5 5H20M4 17h3.5c1.3 0 2.2-.4 3-1.5M14 8.5c.8-1.1 1.7-1.5 3-1.5H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/></svg></button>
+                  <button class="icon" id="c-prev" title="Anterior (P)" aria-label="Anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5v14" /><path d="M18 6v12l-9-6z" class="fill"/></svg></button>
                   <button class="icon big" id="c-play" title="Reproducir (espacio)" aria-label="Reproducir">
-                    <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l10.5-6.5z" class="fill"/></svg>
-                    <svg viewBox="0 0 24 24" class="i-pause"><rect x="7" y="5" width="3.5" height="14" rx="1" class="fill"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" class="fill"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="i-play"><path d="M8 5.5v13l10.5-6.5z" class="fill"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24" class="i-pause"><rect x="7" y="5" width="3.5" height="14" rx="1" class="fill"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" class="fill"/></svg>
                   </button>
-                  <button class="icon" id="c-next" title="Siguiente (N)" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M18 5v14" /><path d="M6 6v12l9-6z" class="fill"/></svg></button>
-                  <button class="icon" id="c-repeat" title="Repetir: no" aria-label="Repetir"><svg viewBox="0 0 24 24"><path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H19M16.5 4.5 19 7l-2.5 2.5M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5M7.5 19.5 5 17l2.5-2.5"/></svg><span class="repeat-one">1</span></button>
+                  <button class="icon" id="c-next" title="Siguiente (N)" aria-label="Siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 5v14" /><path d="M6 6v12l9-6z" class="fill"/></svg></button>
+                  <button class="icon" id="c-repeat" title="Repetir: no" aria-label="Repetir"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 11V9.5A2.5 2.5 0 0 1 7.5 7H19M16.5 4.5 19 7l-2.5 2.5M19 13v1.5a2.5 2.5 0 0 1-2.5 2.5H5M7.5 19.5 5 17l2.5-2.5"/></svg><span class="repeat-one">1</span></button>
                   <span class="time"><span id="t-cur">0:00</span> / <span id="t-dur">0:00</span></span>
                   <span class="spacer"></span>
                   <button class="icon" id="c-mute" title="Silenciar (M)" aria-label="Silenciar">
-                    <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" class="fill"/><path class="i-wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="i-x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" class="fill"/><path class="i-wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="i-x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
                   </button>
                   <input id="c-vol" class="vol" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volumen" />
                   <select id="c-rate" class="rate" aria-label="Velocidad" title="Velocidad">
                     <option value="0.5">0,5×</option><option value="0.75">0,75×</option><option value="1" selected>1×</option>
                     <option value="1.25">1,25×</option><option value="1.5">1,5×</option><option value="2">2×</option>
                   </select>
-                  <button class="icon" id="c-cc" title="Subtítulos (C)" aria-label="Subtítulos" aria-pressed="false" disabled><svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg></button>
-                  <button class="icon" id="c-pip" title="Imagen en imagen" aria-label="Imagen en imagen"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" class="fill"/></svg></button>
-                  <button class="icon" id="c-full" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+                  <button class="icon" id="c-cc" title="Subtítulos (C)" aria-label="Subtítulos" aria-pressed="false" disabled><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg></button>
+                  <button class="icon" id="c-pip" title="Imagen en imagen" aria-label="Imagen en imagen"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" class="fill"/></svg></button>
+                  <button class="icon" id="c-full" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
                 </div>
               </div>
             </div>
@@ -115,14 +117,18 @@
             <div class="panel tools">
               <div class="panel-head">
                 <div class="seg big" id="tools-tabs" role="tablist">
-                  <button class="on" data-t="eq" role="tab" aria-selected="true">Ecualizador</button>
+                  <button class="on" data-t="xray" role="tab" aria-selected="true">Radiografía</button>
+                  <button data-t="eq" role="tab" aria-selected="false">Ecualizador</button>
                   <button data-t="info" role="tab" aria-selected="false">Información técnica</button>
                 </div>
-                <label class="field inline" id="eq-preset-wrap"><span>Ajuste</span>
+                <label class="field inline" id="eq-preset-wrap" hidden><span>Ajuste</span>
                   <select id="eq-preset"></select>
                 </label>
               </div>
-              <div class="tool" data-tool="eq">
+              <div class="tool" data-tool="xray">
+                <div id="xray" class="xray" aria-live="polite"></div>
+              </div>
+              <div class="tool" data-tool="eq" hidden>
                 <div class="eq">
                   <canvas id="viz-canvas" aria-label="Espectro de audio y curva del ecualizador"></canvas>
                   <div class="eq-bands" id="eq-bands"></div>
@@ -286,7 +292,7 @@
           <h3>Guardar sin conexión</h3>
           <p class="muted small" id="save-item"></p>
         </div>
-        <button class="icon" value="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button class="icon" value="close" aria-label="Cerrar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </header>
 
       <div id="save-step-choose">

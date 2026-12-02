@@ -44,6 +44,7 @@ export function initInfo(player, engine) {
     if (item.metrics && Number.isFinite(item.metrics.psnr)) r.push(['Calidad frente al original', `PSNR ${fmtNum(item.metrics.psnr)} dB, SSIM ${fmtNum(item.metrics.ssim, 3)}`]);
     if (engine.ctx) r.push(['Salida de audio', `${fmtNum(engine.ctx.sampleRate / 1000)} kHz, latencia ${Math.round((engine.ctx.baseLatency || 0) * 1000)} ms`]);
     if (item.subtitles) r.push(['Subtítulos', `WebVTT, ${(item.subtitles.match(/-->/g) || []).length} intervalos`]);
+    if (item.palette) r.push(['Paleta de la carátula (k-means, k = 5)', `<span class="swatches">${item.palette.palette.map((c) => `<i style="background:${c.hex}" title="${c.hex}, ${Math.round(c.weight * 100)} %"></i>`).join('')}</span>`]);
     if (item.lyrics?.length) r.push(['Letra', `LRC, ${item.lyrics.length} líneas sincronizadas`]);
     return r;
   }

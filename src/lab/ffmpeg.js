@@ -20,6 +20,13 @@ import wasmURL from '@ffmpeg/core/wasm?url';
 let ffmpeg = null;
 let logLines = [];
 let mountedFile = null;
+let queue = Promise.resolve();
+// ffmpeg.wasm no admite dos operaciones a la vez: todas pasan por esta cola
+function serial(fn) {
+  const run = queue.then(fn, fn);
+  queue = run.catch(() => {});
+  return run;
+}
 
 // El vídeo de entrada NO se copia a la memoria de WebAssembly (límite ~2 GB):
 // se monta con WORKERFS y ffmpeg lo lee del disco por trozos, según lo necesita.
@@ -62,7 +69,8 @@ const CODECS = {
   // H.265 y VP9 se cuelgan / fallan en el núcleo single-thread de ffmpeg.wasm (probado). No usar.
 };
 
-export async function compress(file, { codec, crf, height, duration }, onProgress) {
+export function compress(...args) { return serial(() => _compress(...args)); }
+async function _compress(file, { codec, crf, height, duration }, onProgress) {
   const ff = await loadFFmpeg();
   const inName = await mountInput(file);
 
@@ -98,7 +106,8 @@ export async function compress(file, { codec, crf, height, duration }, onProgres
 
 // Métricas con referencia completa (Full Reference, Tema 1): comparamos original vs comprimido.
 // scale2ref reescala el comprimido al tamaño del original para que sean comparables.
-export async function measure(file, compressedBlob, duration) {
+export function measure(...args) { return serial(() => _measure(...args)); }
+async function _measure(file, compressedBlob, duration) {
   const ff = await loadFFmpeg();
   const inName = await mountInput(file);
   await ff.writeFile('cmp.bin', await fetchFile(compressedBlob));
@@ -134,7 +143,8 @@ export const SAVE_PRESETS = {
   ],
 };
 
-export async function convert(file, media, preset, { limit } = {}, onProgress) {
+export function convert(...args) { return serial(() => _convert(...args)); }
+async function _convert(file, media, preset, { limit } = {}, onProgress) {
   const ff = await loadFFmpeg();
   const inName = await mountInput(file);
   const cut = limit ? ['-t', String(limit)] : [];
@@ -170,4 +180,37 @@ export function cancel() {
   ffmpeg.terminate();
   ffmpeg = null;
   mountedFile = null;
+  queue = Promise.resolve();
+}
+
+// ---------------------------------------------------------------------------
+//  Radiografía: lee los PAQUETES del flujo de vídeo con ffprobe, sin
+//  decodificar ningún fotograma (por eso es rápido incluso con archivos grandes).
+//  Devuelve la información del flujo y, por paquete: tiempo, tamaño y si es clave.
+// ---------------------------------------------------------------------------
+export function probeVideo(...args) { return serial(() => _probeVideo(...args)); }
+async function _probeVideo(blob, { limit } = {}) {
+  const ff = await loadFFmpeg();
+  const inName = await mountInput(blob);
+  const interval = limit ? ['-read_intervals', `%+${limit}`] : [];
+
+  await ff.ffprobe(['-v', 'error', '-select_streams', 'v:0', '-show_entries',
+    'stream=codec_name,codec_long_name,profile,width,height,pix_fmt,avg_frame_rate,has_b_frames,bit_rate:format=duration,format_long_name,bit_rate',
+    '-of', 'json', inName, '-o', 'info.json']);
+  const info = JSON.parse(new TextDecoder().decode(await ff.readFile('info.json')));
+  await ff.deleteFile('info.json');
+
+  await ff.ffprobe(['-v', 'error', '-select_streams', 'v:0', ...interval, '-show_entries',
+    'packet=pts_time,dts_time,size,flags', '-of', 'csv=p=0', inName, '-o', 'packets.csv']);
+  const csv = new TextDecoder().decode(await ff.readFile('packets.csv'));
+  await ff.deleteFile('packets.csv');
+
+  const packets = [];
+  for (const line of csv.split('\n')) {
+    const [pts, dts, size, flags] = line.split(',');
+    if (!size) continue;
+    const t = parseFloat(pts !== 'N/A' ? pts : dts);
+    if (Number.isFinite(t)) packets.push({ t, size: Number(size), key: flags?.startsWith('K') });
+  }
+  return { stream: info.streams?.[0] || {}, format: info.format || {}, packets };
 }
