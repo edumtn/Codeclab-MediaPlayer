@@ -463,3 +463,72 @@ html { color-scheme: dark; }
 @media (pointer: fine) { html { overscroll-behavior: none; } }
 .app { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 @media (prefers-reduced-motion: reduce) { .xray-msg.busy::before { animation-duration: 3s; } }
+
+/* ============================================================
+   Medidores de audio (estilo MiniMeters) y monitores de vídeo
+   ============================================================ */
+.monitors .panel-head { flex-wrap: wrap; }
+.chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.chips button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: var(--r-sm); padding: .2rem .55rem; font-size: var(--fs-xs); font-weight: 500; cursor: pointer; }
+.chips button[aria-pressed=true] { background: var(--surface-2); color: var(--text); border-color: #444a57; }
+.chips button:hover { border-color: var(--accent); }
+.meters-strip { display: flex; height: 168px; background: #0b0c0f; border-radius: var(--r-md); overflow: hidden; border: 1px solid #23262d; }
+.meters-strip.empty { display: none; }
+.meter { position: relative; flex: 1 1 0; min-width: 120px; border-left: 1px solid #1e2128; }
+.meter:first-child { border-left: 0; }
+.meter[data-id=levels] { min-width: 170px; }
+.meter[data-id=stereo] { min-width: 150px; }
+.meter canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.meter-label { position: absolute; bottom: 3px; left: 6px; font-size: 10px; color: #6b7180; pointer-events: none; background: #0b0c0fcc; padding: 0 3px; border-radius: 3px; }
+.meter[data-id=levels] .meter-label, .meter[data-id=spectrum] .meter-label, .meter[data-id=stereo] .meter-label { bottom: auto; top: 3px; }
+.meter-read { position: absolute; top: 4px; right: 6px; max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; font-weight: 500; color: #d6d9de; background: #0b0c0fcc; padding: 0 4px; border-radius: 3px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.meter-read:empty { display: none; }
+.meter[data-id=spectrum] .meter-read { color: var(--accent); }
+.meter[data-id=stereo] .meter-read, .meter[data-id=spectrum] .meter-read { top: auto; bottom: 3px; }
+.meter[data-id=stereo] .meter-read { bottom: 18px; }
+.scopes { margin-top: 1.1rem; }
+.scopes-strip { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr; gap: .6rem; }
+.scopes figure { margin: 0; }
+.scopes canvas { display: block; width: 100%; height: 170px; background: #0b0c0f; border-radius: var(--r-md); border: 1px solid #23262d; }
+.scopes figcaption { font-size: var(--fs-xs); color: var(--muted); margin-top: .3rem; }
+#scope-read { margin-top: .5rem; }
+#zebra-btn[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+.zebra { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+@media (max-width: 980px) {
+  .meters-strip { overflow-x: auto; }
+  .meter { flex: 0 0 auto; width: 220px; }
+  .scopes-strip { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   Control de calidad de entrega
+   ============================================================ */
+.qc-head { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
+.qc-head .seg button { padding: .35rem .8rem; font-size: var(--fs-sm); }
+.qc-verdict { display: flex; gap: .9rem; align-items: center; padding: .9rem 1rem; border-radius: var(--r-md); margin-bottom: 1rem; border: 1px solid var(--line); background: var(--bg); }
+.qc-verdict strong { font-size: var(--fs-md); }
+.qc-verdict p { font-size: var(--fs-sm); color: var(--muted); }
+.qc-badge { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-weight: 700; flex: none; }
+.qc-verdict.ok { border-color: #2f5f4a; } .qc-verdict.ok .qc-badge { background: var(--ok); color: #0c2017; }
+.qc-verdict.warn { border-color: #6b4f22; } .qc-verdict.warn .qc-badge { background: var(--accent); color: var(--accent-ink); }
+.qc-verdict.fail { border-color: #6e322b; } .qc-verdict.fail .qc-badge { background: var(--danger); color: #2a0b07; }
+.qc-table td { white-space: normal; vertical-align: top; }
+.qc-table td span { display: block; font-size: var(--fs-xs); color: var(--muted); margin-top: .15rem; max-width: 52ch; }
+.qc-table td.num { white-space: nowrap; text-align: left; }
+.qc-table td:last-child { min-width: 120px; }
+.qc-pill { display: inline-flex; align-items: center; gap: .35rem; font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
+.qc-pill i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 11px; }
+.qc-pill.ok i { background: var(--ok); color: #0c2017; } .qc-pill.warn i { background: var(--accent); color: var(--accent-ink); }
+.qc-pill.fail i { background: var(--danger); color: #2a0b07; } .qc-pill.info i { background: var(--surface-2); color: var(--muted); }
+.qc-fixes { margin-top: 1rem; font-size: var(--fs-sm); }
+.qc-fixes summary { cursor: pointer; font-weight: 600; }
+.qc-fixes ul { margin: .6rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; }
+.qc-fixes code { font-size: .85em; background: var(--bg); padding: .1rem .35rem; border-radius: 4px; overflow-wrap: anywhere; }
+.qc-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+@media (max-width: 700px) {
+  .lyrics-empty { display: none; }
+  .seg.big { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg.big button { white-space: nowrap; flex: none; }
+  .qc-head .seg { display: flex; overflow-x: auto; max-width: 100%; }
+  .qc-head .seg button { white-space: nowrap; flex: none; }
+}

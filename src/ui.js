@@ -22,7 +22,7 @@ const nf = new Map();
 export const fmtNum = (n, d = 1) => {
   if (!Number.isFinite(n)) return '∞';
   if (!nf.has(d)) nf.set(d, new Intl.NumberFormat('es-ES', { minimumFractionDigits: d, maximumFractionDigits: d }));
-  return nf.get(d).format(n);
+  return nf.get(d).format(n).replace('-', '−'); // signo menos tipográfico
 };
 
 export function fmtBytes(b) {

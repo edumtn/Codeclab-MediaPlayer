@@ -15,7 +15,7 @@ import { icon } from '../ui.js';
 const PREFIX = 'media:';
 
 // Campos que no sobreviven a una recarga (URL blob:) o que se recalculan
-const VOLATILE = ['src', 'cover', 'hls', 'enriched', 'xray', 'palette'];
+const VOLATILE = ['src', 'cover', 'hls', 'enriched', 'xray', 'palette', 'qc', 'qcResult'];
 
 export async function saveItem(item) {
   const data = Object.fromEntries(Object.entries(item).filter(([k]) => !VOLATILE.includes(k)));

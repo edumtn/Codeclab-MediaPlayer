@@ -3,6 +3,10 @@
 // ----------------------------------------------------------------------------
 //  Grafo:  <video> -> MediaElementSource -> 5 × BiquadFilter (ecualizador)
 //                  -> AnalyserNode -> altavoces
+//          Además, para los medidores:
+//           · L/R por separado (ChannelSplitter -> 2 AnalyserNode): estereómetro, picos
+//           · Ponderación K de BS.1770 (estantería +4 dB en 1,7 kHz y paso alto en
+//             38 Hz) -> AudioWorklet que mide la energía cada 100 ms (LUFS)
 //
 //  Ecualizador de 5 bandas: estantería de graves (lowshelf), tres filtros de
 //  pico (peaking) y estantería de agudos (highshelf). Cada banda sube o baja
@@ -28,6 +32,9 @@ export const PRESETS = {
   Rock: [5, 2, -2, 3, 5],
   Clásica: [3, 1, -1, 2, 4],
 };
+
+import workletUrl from './loudness-worklet.js?url&no-inline'; // archivo aparte: los AudioWorklet se cargan por URL
+import { Loudness } from './loudness.js';
 
 export class AudioEngine {
   constructor(media) {
@@ -58,10 +65,50 @@ export class AudioEngine {
       let node = source;
       for (const f of this.filters) { node.connect(f); node = f; }
       node.connect(this.analyser).connect(this.ctx.destination);
+      this.#meters(node);
       this.listeners.forEach((fn) => fn(this));
     }
     this.ctx.resume();
   }
+
+  // Ramas de medida (no alteran lo que se oye)
+  #meters(node) {
+    const ctx = this.ctx;
+    // Siempre 2 canales: un archivo mono se reparte a L y R
+    const up = new GainNode(ctx, { channelCount: 2, channelCountMode: 'explicit', channelInterpretation: 'speakers' });
+    node.connect(up);
+    const split = ctx.createChannelSplitter(2);
+    up.connect(split);
+    this.analyserL = new AnalyserNode(ctx, { fftSize: 2048, smoothingTimeConstant: 0 });
+    this.analyserR = new AnalyserNode(ctx, { fftSize: 2048, smoothingTimeConstant: 0 });
+    split.connect(this.analyserL, 0);
+    split.connect(this.analyserR, 1);
+
+    this.loudness = new Loudness();
+    this.blockListeners = [];
+    const kShelf = new BiquadFilterNode(ctx, { type: 'highshelf', frequency: 1681.97, gain: 4 });
+    const kHigh = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 38.13, Q: 0.5 });
+    up.connect(kShelf).connect(kHigh);
+    const kSplit = ctx.createChannelSplitter(2), merge = ctx.createChannelMerger(4);
+    kHigh.connect(kSplit);
+    kSplit.connect(merge, 0, 0); kSplit.connect(merge, 1, 1);
+    split.connect(merge, 0, 2); split.connect(merge, 1, 3);
+    ctx.audioWorklet.addModule(workletUrl).then(() => {
+      const meter = new AudioWorkletNode(ctx, 'loudness-meter', {
+        numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
+        channelCount: 4, channelCountMode: 'explicit', channelInterpretation: 'discrete',
+      });
+      merge.connect(meter);
+      meter.connect(new GainNode(ctx, { gain: 0 })).connect(ctx.destination); // mantiene vivo el nodo sin sonar
+      meter.port.onmessage = (e) => {
+        if (this.media.paused) return;
+        this.loudness.push(e.data);
+        this.blockListeners.forEach((fn) => fn(this.loudness));
+      };
+    }).catch((err) => console.warn('Sin AudioWorklet: no hay medida de LUFS en directo', err));
+  }
+
+  onBlock(fn) { this.blockListeners?.push(fn); }
 
   onReady(fn) { this.ctx ? fn(this) : this.listeners.push(fn); }
 

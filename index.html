@@ -43,6 +43,7 @@
           <div class="stage-col">
             <div id="stage" class="stage idle" tabindex="-1">
               <video id="video" playsinline crossorigin="anonymous"></video>
+              <canvas id="zebra" class="zebra" hidden aria-hidden="true"></canvas>
 
               <!-- Vista de música: carátula, datos y letra sincronizada -->
               <div id="music-view" class="music-view" hidden>
@@ -112,12 +113,34 @@
               </div>
             </div>
 
+            <!-- Medidores de audio (estilo MiniMeters) y monitores de vídeo -->
+            <section class="panel monitors" aria-label="Medidores">
+              <div class="panel-head">
+                <h3>Medidores de audio</h3>
+                <div class="chips" id="meters-chips" role="group" aria-label="Módulos visibles"></div>
+              </div>
+              <div class="meters-strip" id="meters-strip"></div>
+              <div id="scopes" class="scopes" hidden>
+                <div class="panel-head">
+                  <h3>Monitores de vídeo</h3>
+                  <button class="btn small" id="zebra-btn" type="button" aria-pressed="false" title="Raya sobre el vídeo las zonas casi quemadas">Cebra 95 %</button>
+                </div>
+                <div class="scopes-strip">
+                  <figure><canvas id="scope-wave" aria-hidden="true"></canvas><figcaption>Forma de onda de luminancia (0–100 %)</figcaption></figure>
+                  <figure><canvas id="scope-vec" aria-hidden="true"></canvas><figcaption>Vectorscopio (Cb, Cr)</figcaption></figure>
+                  <figure><canvas id="scope-hist" aria-hidden="true"></canvas><figcaption>Histograma RGB y luminancia</figcaption></figure>
+                </div>
+                <p class="muted small" id="scope-read" aria-live="off"></p>
+              </div>
+            </section>
+
             <!-- Herramientas: ecualizador e información técnica -->
             <div class="panel tools">
               <div class="panel-head">
                 <div class="seg big" id="tools-tabs" role="tablist">
                   <button class="on" data-t="xray" role="tab" aria-selected="true">Radiografía</button>
                   <button data-t="eq" role="tab" aria-selected="false">Ecualizador</button>
+                  <button data-t="qc" role="tab" aria-selected="false">Control de calidad</button>
                   <button data-t="info" role="tab" aria-selected="false">Información técnica</button>
                 </div>
                 <label class="field inline" id="eq-preset-wrap" hidden><span>Ajuste</span>
@@ -133,6 +156,9 @@
                   <div class="eq-bands" id="eq-bands"></div>
                 </div>
                 <p class="muted small" id="viz-info">El espectro se activa al reproducir. La línea blanca es la curva del ecualizador.</p>
+              </div>
+              <div class="tool" data-tool="qc" hidden>
+                <div id="qc" class="qc" aria-live="polite"></div>
               </div>
               <div class="tool" data-tool="info" hidden>
                 <dl class="tech" id="tech"></dl>

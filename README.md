@@ -42,6 +42,21 @@ npm run preview    # probar la versión final (aquí sí funciona la PWA)
 - Tema 3: compresión con pérdida y DCT (visible con el comparador en «Avanzado»).
 - Tema 4: estándares MPEG (MP3/AAC, H.264/MPEG-4), intra frente a inter-cuadro y streaming.
 
+**Medidores de audio (estilo MiniMeters):**
+- Seis módulos en directo: espectrograma, onda RGB, picos y LUFS, estereómetro, espectro con nota y osciloscopio.
+- La sonoridad se mide según ITU-R BS.1770 con un AudioWorklet (ponderación K, bloques de 100 ms, puertas de −70 LUFS y −10 LU) y pico real con sobremuestreo ×4.
+- El espectro dibuja el **umbral de audición y la curva de enmascaramiento** (bandas Bark, dispersión de Schroeder, umbral de Terhardt) y sombrea lo que un codificador perceptual podría descartar: el modelo psicoacústico del Tema 4 en directo.
+
+**Monitores de vídeo:**
+- Forma de onda de luminancia (BT.709), vectorscopio con colores al 75 % y línea de tono de piel, histograma RGB y cebra al 95 % sobre el vídeo.
+
+**Control de calidad de entrega (idea de negocio):**
+- El QC que hacen las televisiones antes de emitir, gratis en el navegador para creadores.
+- Perfiles: televisión (EBU R128 y R103), YouTube (guía oficial de subida) y música en streaming (guía de normalización de Spotify).
+- Mide la sonoridad con `ebur128` de ffmpeg y los niveles YUV con `signalstats` en los fotogramas clave.
+- Corrige la sonoridad con un clic (`loudnorm` lineal en dos pasadas) y descarga un informe HTML.
+- **ffprobe en su propia instancia:** en ffmpeg.wasm 0.12, tras un `ffprobe` la siguiente ejecución en la misma instancia aborta. Lo comprobamos y lo resolvimos separando las instancias. Esto también arregló las medidas de «Guardar sin conexión» justo después de la Radiografía.
+
 **Radiografía del archivo (lo más original del proyecto):**
 - **Vídeo.** Se leen los *paquetes* del flujo con ffprobe (ffmpeg.wasm) sin decodificar ningún fotograma, así que es rápido. El tipo de cada fotograma se deduce así:
   - clave → **I**;
@@ -88,6 +103,12 @@ src/
   media/palette.js     k-means sobre la carátula                       → Eduardo
   analysis/video.js    GOP, I/P/B, bitrate, cortes de escena           → compañero
   analysis/audio.js    dinámica, estéreo, FFT y frecuencia de corte    → compañero
+  audio/loudness-worklet.js  AudioWorklet de medida (100 ms)          → compañero
+  audio/loudness.js    LUFS M/S/I, LRA y pico real (BS.1770)           → compañero
+  viz/meters.js        medidores estilo MiniMeters + psicoacústica     → compañero
+  viz/scopes.js        monitores de vídeo y cebra                      → compañero
+  qc/profiles.js       perfiles de entrega y comprobaciones            → Eduardo
+  player/qc.js         control de calidad: panel, corrección, informe  → Eduardo
   media/metadata.js    etiquetas, carátulas, miniaturas                → Eduardo
   media/text.js        SRT→WebVTT, LRC                                 → Eduardo
   stream/hls.js        streaming HLS + gráfica                         → Eduardo
@@ -183,6 +204,9 @@ Como cada uno toca sus propios archivos, los conflictos deberían ser raros. Si 
 - [idb-keyval](https://github.com/jakearchibald/idb-keyval): almacenamiento en IndexedDB.
 - [music-metadata](https://github.com/Borewit/music-metadata): etiquetas y carátulas.
 - [Media Session API (W3C)](https://www.w3.org/TR/mediasession/): integración con el sistema.
+- [EBU R 128](https://tech.ebu.ch/publications/r128), [ITU-R BS.1770](https://www.itu.int/rec/R-REC-BS.1770) y [EBU R 103](https://tech.ebu.ch/publications/r103): sonoridad y niveles de vídeo.
+- [YouTube: recommended upload encoding settings](https://support.google.com/youtube/answer/1722171) y [Spotify: loudness normalization](https://support.spotify.com/artists/article/loudness-normalization/).
+- [MiniMeters](https://minimeters.app/): referencia de diseño de los medidores de audio.
 - [Web Interface Guidelines (Vercel)](https://github.com/vercel-labs/web-interface-guidelines): auditoría de interfaz.
 - [IBM Plex Sans](https://fontsource.org/fonts/ibm-plex-sans) (Fontsource): tipografía empaquetada.
 - [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) (Workbox): service worker y manifiesto.

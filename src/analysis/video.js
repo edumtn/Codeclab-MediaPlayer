@@ -60,6 +60,10 @@ export async function analyzeVideo(blob) {
   // Claves "adelantadas" respecto al GOP habitual: probables cortes de escena
   const sceneCuts = keyIdx.slice(1).filter((k, i) => k - keyIdx[i] < gopMax * 0.8).map((k) => frames[k].t);
 
+  // Máximo de fotogramas B seguidos (en orden de presentación)
+  let maxB = 0, run = 0;
+  for (const f of byTime) { run = f.type === 'B' ? run + 1 : 0; if (run > maxB) maxB = run; }
+
   // 4) Patrón del primer GOP en orden de presentación (máx. 32 fotogramas)
   const firstGop = frames.slice(0, Math.min(keyIdx[1] ?? frames.length, 32)).sort((a, b) => a.t - b.t);
 
@@ -87,7 +91,7 @@ export async function analyzeVideo(blob) {
     width: stream.width, height: stream.height, pixFmt: stream.pix_fmt, container: format.format_long_name,
     fps, duration, frames: frames.length, totalBytes, avgKbps,
     maxKbps: Math.max(...kbps), minKbps: Math.min(...kbps),
-    types, gop, sceneCuts, keyTimes: keyIdx.map((i) => frames[i].t),
+    types, gop, maxConsecutiveB: maxB, sceneCuts, keyTimes: keyIdx.map((i) => frames[i].t),
     firstGop: firstGop.map((f) => ({ type: f.type, size: f.size })),
     kbps, binDur, peaks,
   };
