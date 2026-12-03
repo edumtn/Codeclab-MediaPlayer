@@ -253,6 +253,8 @@ export class Player {
     const empty = document.getElementById('playlist-empty');
     empty.hidden = shown.length > 0;
     if (this.items.length && !shown.length) empty.textContent = 'No hay nada en esta categoría.';
+    // Sin nada en la biblioteca se ve la bienvenida (ver onboarding.js)
+    document.getElementById('tab-player').classList.toggle('is-empty', !this.items.length);
     for (const item of shown) {
       const li = document.createElement('li');
       li.tabIndex = 0;
@@ -282,6 +284,7 @@ export class Player {
       actions.append(del);
       this.listEl.append(li);
     }
+    this.emit('render');
   }
 
   // ---------------------------------------------------------------- controles
@@ -374,7 +377,7 @@ export class Player {
 
   #dragAndDrop() {
     const stage = this.stage;
-    for (const t of [stage, document.querySelector('.library')]) {
+    for (const t of [stage, document.querySelector('.side')]) {
       t.addEventListener('dragover', (e) => { e.preventDefault(); stage.classList.add('dragover'); });
       t.addEventListener('dragleave', () => stage.classList.remove('dragover'));
       t.addEventListener('drop', (e) => {

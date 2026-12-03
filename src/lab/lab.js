@@ -43,6 +43,12 @@ export function initLab(player, { onPlay }) {
     refresh();
   };
   input.addEventListener('change', () => setFile(input.files[0]));
+  // Vídeo de ejemplo incluido en la app (public/ejemplos), útil para la demo sin conexión
+  $('lab-sample').addEventListener('click', async () => {
+    const res = await fetch(`${import.meta.env.BASE_URL}ejemplos/zoom-fractal.mp4`);
+    const blob = await res.blob();
+    setFile(new File([blob], 'zoom-fractal.mp4', { type: 'video/mp4' }));
+  });
   drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('dragover'); });
   drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('dragover'); setFile(e.dataTransfer.files[0]); });

@@ -11,9 +11,9 @@ export default defineConfig({
       manifest: {
         name: 'CodecLab Player',
         short_name: 'CodecLab',
-        description: 'Reproductor audiovisual con laboratorio de compresión',
-        theme_color: '#1d2027',
-        background_color: '#15171c',
+        description: 'Reproductor de música, vídeo y streaming que muestra lo que lleva dentro cada archivo',
+        theme_color: '#14161b',
+        background_color: '#14161b',
         display: 'standalone',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },

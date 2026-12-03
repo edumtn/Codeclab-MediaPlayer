@@ -67,6 +67,15 @@ npm run preview    # probar la versión final (aquí sí funciona la PWA)
 - **Frecuencia de corte** (FFT propia con ventana de Hann). Detecta la huella de la compresión con pérdida. Probado: FLAC sin corte, MP3 a 128 kbps cortado en 16,8 kHz y MP3 a 320 kbps en 20,2 kHz.
 - **Mapa sobre la barra de progreso:** onda en audio y bitrate con fotogramas clave en vídeo, como hacen SoundCloud o YouTube.
 
+**Primera experiencia y producto (rediseño final):**
+- **Bienvenida en lugar de un reproductor vacío.** Con la biblioteca vacía se ve un titular que explica qué hace la app, dos botones («Abrir archivos» y «Probar con una canción y un vídeo») y una zona para soltar archivos con el dibujo de un GOP. Los paneles de medidores y herramientas no aparecen hasta que hay algo que medir.
+- **Ejemplos incluidos** en `public/ejemplos/` (canción con carátula y letra .lrc, y vídeo con subtítulos .srt; 1,7 MB en total). Sirven para la demo de clase sin depender de la wifi. «Avanzado» también tiene «Usar el vídeo de ejemplo».
+- **Primeros pasos.** Una lista de seis pasos que se marcan solos al usar cada función: reproducir, añadir subtítulos, saltar desde la radiografía, pasar el control de calidad y guardar sin conexión. Empieza con un paso hecho, se puede ocultar y se recupera desde Ayuda (`src/onboarding.js`).
+- **Menú superior** con el logo, las tres secciones y el botón de Ayuda, que reúne la descripción de cada sección y los atajos de teclado. En el móvil, las secciones pasan a una barra inferior al alcance del pulgar.
+- **Nuevo logo:** las esquinas de un visor (azul, analizar) alrededor del triángulo de reproducir (ámbar, reproducir). Son las dos mitades de la app.
+- **Fondo ambiental:** un resplandor tenue que toma el color dominante de la carátula que suena, calculado con el mismo k-means.
+- Se eliminó el módulo vacío `viz/yuv.js`.
+
 **Decisiones técnicas para la memoria:**
 - **Color dinámico** a partir de la carátula con **k-means propio** (k = 5 sobre la imagen reducida a 48×48). Es la cuantización de color del Tema 1 aplicada a la interfaz, como hacen Spotify o YouTube Music. La paleta se muestra en «Información técnica».
 - **Cola única para ffmpeg.wasm:** no es reentrante, así que análisis, conversión y medidas se ejecutan en serie.
@@ -113,6 +122,7 @@ src/
   media/text.js        SRT→WebVTT, LRC                                 → Eduardo
   stream/hls.js        streaming HLS + gráfica                         → Eduardo
   pwa.js               instalación / actualización                     → Eduardo
+  onboarding.js        bienvenida, ejemplos, primeros pasos y ayuda    → Eduardo
   audio/engine.js      grafo Web Audio + ecualizador                   → compañero
   viz/audio.js         espectro + curva del ecualizador                → compañero
   lab/ffmpeg.js        motor de conversión + PSNR/SSIM                 → compañero
@@ -126,7 +136,7 @@ src/
 player.play({ id, label, src, kind, media, blob?, title?, artist?, cover?, subtitles?, lyrics?, metrics? })
 // kind: 'file' | 'hls' | 'lab' | 'copy'   media: 'audio' | 'video' | 'hls'
 player.add(item)
-player.on('change' | 'update' | 'remove' | 'render-item' | 'text', fn)
+player.on('change' | 'update' | 'remove' | 'render-item' | 'render' | 'text', fn)
 player.setSourceHandler(kind, (video, item) => cleanupFn)
 player.video   // el <video>, para los visualizadores
 ```

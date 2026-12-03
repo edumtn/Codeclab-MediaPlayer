@@ -17,6 +17,7 @@ import { initAudioViz } from './viz/audio.js';
 import { initStream } from './stream/hls.js';
 import { initLab } from './lab/lab.js';
 import { initPWA } from './pwa.js';
+import { initOnboarding } from './onboarding.js';
 import { initRanges } from './ui.js';
 
 const video = document.getElementById('video');
@@ -25,15 +26,17 @@ const player = new Player(video);
 
 // --- Navegación entre secciones
 function showTab(name) {
-  document.querySelectorAll('.rail button').forEach((b) => {
+  document.querySelectorAll('.nav button').forEach((b) => {
     const on = b.dataset.tab === name;
     b.classList.toggle('active', on);
     on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
   });
   document.querySelectorAll('.view').forEach((s) => s.classList.toggle('active', s.id === `tab-${name}`));
   history.replaceState(null, '', `#${name}`);
+  window.scrollTo({ top: 0 });
 }
-document.querySelectorAll('.rail button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.querySelectorAll('.nav button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+document.querySelector('.brand').addEventListener('click', (e) => { e.preventDefault(); showTab('player'); });
 if (['player', 'lab', 'stream'].includes(location.hash.slice(1))) showTab(location.hash.slice(1));
 
 // --- Pestañas del panel de herramientas (radiografía / ecualizador / información técnica)
@@ -65,3 +68,4 @@ initScopes(player);
 initStream(player, { onPlay: () => showTab('player') });
 initLab(player, { onPlay: () => showTab('player') });
 initPWA();
+initOnboarding(player);
