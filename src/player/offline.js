@@ -1,14 +1,4 @@
-// ============================================================================
-//  BIBLIOTECA SIN CONEXIÓN (IndexedDB) — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  Lo que se guarda con «Guardar sin conexión» queda en IndexedDB y vuelve a
-//  aparecer en la biblioteca al abrir la app, aunque no haya red. Junto con el
-//  service worker de la PWA cubre el requisito "Descarga".
-//
-//  TODO Eduardo:
-//    [ ] Mostrar el espacio usado: navigator.storage.estimate()
-//    [ ] Pedir almacenamiento persistente: navigator.storage.persist()
-// ============================================================================
+/** Biblioteca sin conexión: guarda y restaura elementos en IndexedDB. */
 import { get, set, del, keys } from 'idb-keyval';
 import { icon } from '../ui.js';
 

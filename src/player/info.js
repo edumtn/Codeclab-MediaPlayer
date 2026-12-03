@@ -1,12 +1,4 @@
-// ============================================================================
-//  INFORMACIÓN TÉCNICA — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  Panel al estilo de las «estadísticas para nerds» de YouTube: qué se está
-//  reproduciendo y cómo. Datos del contenedor/códec (leídos de las cabeceras
-//  del archivo con music-metadata), y datos en vivo del <video>:
-//  resolución, fotogramas mostrados y perdidos (getVideoPlaybackQuality),
-//  buffer y, en HLS, el nivel de calidad y el ancho de banda.
-// ============================================================================
+/** Panel de información técnica: datos del archivo y estado en directo del <video>. */
 import { CODECS, fmtBytes, fmtNum, fmtTime } from '../ui.js';
 
 export function initInfo(player, engine) {

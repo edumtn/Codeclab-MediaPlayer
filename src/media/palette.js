@@ -1,14 +1,7 @@
-// ============================================================================
-//  COLOR DINÁMICO DESDE LA CARÁTULA — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  Como Spotify o YouTube Music: la interfaz toma el color de la carátula.
-//  Lo calculamos con nuestra propia CUANTIZACIÓN DE COLOR (Tema 1):
-//    1. Se reduce la imagen a 48×48 píxeles.
-//    2. k-means con k = 5 en el espacio RGB agrupa los píxeles en 5 colores.
-//    3. Se elige el grupo con más peso × saturación (el más representativo y
-//       vivo) y se ajusta su luminosidad para que contraste con el fondo oscuro.
-//  Devuelve la paleta completa (para enseñarla) y el color de acento.
-// ============================================================================
+/**
+ * Color dominante de una carátula: imagen reducida a 48×48 y k-means (k = 5) en RGB.
+ * Se elige el grupo con más peso × saturación y se ajusta su luminosidad.
+ */
 
 const K = 5, ITER = 12, SIZE = 48;
 

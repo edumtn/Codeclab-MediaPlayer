@@ -1,13 +1,7 @@
-// ============================================================================
-//  PRIMERA EXPERIENCIA: bienvenida, ejemplos, primeros pasos y ayuda
-// ----------------------------------------------------------------------------
-//  - Mientras la biblioteca está vacía se ve la bienvenida en lugar de un
-//    reproductor negro con paneles vacíos.
-//  - «Probar con una canción y un vídeo» carga dos ejemplos que van dentro de
-//    la app (public/ejemplos): funciona sin conexión y en la demo de clase.
-//  - Primeros pasos: lista corta que se marca sola al usar cada función.
-//    Empieza con un paso hecho (abrir la app) para que no arranque en cero.
-// ============================================================================
+/**
+ * Primera experiencia: bienvenida con la biblioteca vacía, ejemplos incluidos,
+ * lista de primeros pasos y diálogo de ayuda.
+ */
 import { toast } from './ui.js';
 
 const KEY = 'codeclab.onboarding';

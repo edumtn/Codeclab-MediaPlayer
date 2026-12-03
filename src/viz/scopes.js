@@ -1,20 +1,7 @@
-// ============================================================================
-//  MONITORES DE VÍDEO (scopes) — responsable: compañero
-// ----------------------------------------------------------------------------
-//  Los instrumentos de un etalonador (DaVinci Resolve, monitores de forma de
-//  onda de televisión), calculados en directo sobre el fotograma visible:
-//   · Forma de onda de luminancia: para cada columna de la imagen, a qué altura
-//     (0–100 %) está el brillo Y de sus píxeles. Y = 0,2126 R + 0,7152 G + 0,0722 B
-//     (BT.709): el ojo es más sensible al verde, por eso pesa más (Tema 1).
-//   · Vectorscopio: el color sin el brillo, Cb y Cr (Tema 1, YUV). El ángulo es
-//     el tono y la distancia al centro, la saturación. Las casillas marcan los
-//     colores puros al 75 % y la línea, el tono de piel.
-//   · Histograma RGB y de luminancia.
-//   · Cebra: raya sobre el vídeo las zonas a punto de quemarse (Y ≥ 95 %).
-//  Nota: el navegador entrega el fotograma ya convertido a RGB de rango completo,
-//  así que aquí no se ven los niveles "ilegales" del YUV original; eso lo mide
-//  el control de calidad con el filtro signalstats de ffmpeg.
-// ============================================================================
+/**
+ * Monitores de vídeo sobre el fotograma visible: forma de onda de luminancia (BT.709),
+ * vectorscopio (Cb, Cr), histograma y cebra.
+ */
 import { fmtNum } from '../ui.js';
 
 const SW = 256, SH = 144; // resolución de muestreo

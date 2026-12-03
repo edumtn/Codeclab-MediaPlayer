@@ -1,20 +1,8 @@
-// ============================================================================
-//  MEDIDORES DE AUDIO (estilo MiniMeters) — responsable: compañero
-// ----------------------------------------------------------------------------
-//  Seis módulos en tiempo real, cada uno activable:
-//   · Espectrograma: tiempo (horizontal) × frecuencia (vertical, log) × nivel (color).
-//   · Onda RGB: amplitud en el tiempo, coloreada por bandas (rojo graves < 250 Hz,
-//     verde medios, azul agudos > 4 kHz), como la onda RGB de MiniMeters.
-//   · Picos y LUFS: picos L/R, sonoridad momentánea, corto plazo, integrada,
-//     LRA y pico real (ITU-R BS.1770 / EBU R128, ver audio/loudness.js).
-//   · Estereómetro: goniómetro (Lissajous a 45°: vertical = Mid, horizontal =
-//     Side) y correlación de fase de −1 a +1.
-//   · Espectro con MODELO PSICOACÚSTICO (Tema 4): umbral absoluto de audición y
-//     curva de enmascaramiento en bandas críticas (Bark). Lo que queda por
-//     debajo se sombrea: es lo que un codificador perceptual (MP3, AAC) podría
-//     descartar en ese instante. Además, nota musical de la frecuencia dominante.
-//   · Osciloscopio con disparo en el paso por cero que sigue el tono.
-// ============================================================================
+/**
+ * Medidores de audio: espectrograma, onda RGB, picos y LUFS, estereómetro,
+ * espectro con modelo psicoacústico (umbral de audición y enmascaramiento en
+ * bandas Bark) y osciloscopio.
+ */
 import { dbfs } from '../audio/loudness.js';
 import { fmtNum } from '../ui.js';
 

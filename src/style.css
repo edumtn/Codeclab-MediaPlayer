@@ -2,12 +2,7 @@
 @import '@fontsource/ibm-plex-sans/500.css';
 @import '@fontsource/ibm-plex-sans/600.css';
 
-/* ============================================================
-   Tokens. Estilo de instrumento de análisis (iZotope RX, Resolve):
-   carbón azulado + ámbar de señal. El ámbar es la acción y el
-   fotograma I; el azul, los datos y el fotograma P; el violeta, el B.
-   Cada códec conserva su color en toda la app.
-   ============================================================ */
+/* ---------- Variables ---------- */
 :root {
   --bg: #14161b;
   --surface: #1c1f26;
@@ -86,8 +81,7 @@ input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 
 input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px #f0a33a33; }
 
 /* ---------- Estructura ---------- */
-/* Fondo: un resplandor tenue que toma el color de la carátula que suena
-   (--dyn, k-means en media/palette.js). Sin nada sonando, ámbar de la marca. */
+/* Fondo con resplandor del color de la carátula (--dyn) */
 body {
   min-height: 100vh;
   background:
@@ -192,7 +186,7 @@ h1 { margin: 0; }
 #playlist .item-actions svg { width: 17px; height: 17px; }
 #playlist .item-actions .saved { color: var(--ok); }
 
-/* ---------- Laboratorio ---------- */
+/* ---------- Avanzado ---------- */
 .lab-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .lab-form { display: flex; flex-direction: column; gap: 1.1rem; position: sticky; top: 5rem; }
 .lab-form .panel-head { margin-bottom: 0; }
@@ -287,7 +281,7 @@ tr.selected td { background: #f0a33a14; }
   .readouts { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 700px) {
-  /* backdrop-filter crearía un bloque contenedor y la barra inferior fija quedaría dentro de la cabecera */
+  /* Sin backdrop-filter: crearía un bloque contenedor para la barra inferior fija */
   .topbar { padding: .6rem 1rem; backdrop-filter: none; background: var(--bg); }
   .nav { position: fixed; z-index: 6; left: .75rem; right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); justify-content: space-around; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(14px); box-shadow: 0 10px 30px #0009; }
   .nav button { flex: 1; flex-direction: column; gap: .15rem; padding: .45rem .3rem; font-size: var(--fs-xs); border-radius: 22px; }
@@ -394,9 +388,7 @@ button.icon:disabled:hover { background: transparent; }
   .quality small { text-align: left; }
 }
 
-/* ============================================================
-   Color dinámico (k-means sobre la carátula, ver media/palette.js)
-   ============================================================ */
+/* ---------- Color dinámico ---------- */
 :root { --dyn: #f0a33a; --dyn-deep: #1d2027; }
 .stage.audio-mode .seek-fill { background: var(--dyn); }
 .lyrics li.on { color: var(--dyn); text-shadow: 0 0 24px color-mix(in srgb, var(--dyn) 40%, transparent); }
@@ -409,9 +401,7 @@ button.icon:disabled:hover { background: transparent; }
   .music-view, .seek-fill { transition: background-color .6s ease; }
 }
 
-/* ============================================================
-   Mapa sobre la barra de progreso (onda / bitrate)
-   ============================================================ */
+/* ---------- Mapa sobre la barra de progreso (onda / bitrate) ---------- */
 .seek-map { display: none; position: absolute; left: 0; right: 0; bottom: 11px; width: 100%; height: 22px; pointer-events: none; }
 .seek.has-map { height: 36px; align-items: flex-end; padding-bottom: 7px; }
 .seek.has-map .seek-map { display: block; }
@@ -419,9 +409,7 @@ button.icon:disabled:hover { background: transparent; }
 .seek.has-map .seek-tip { bottom: 40px; }
 .seek.has-map input { height: 36px; }
 
-/* ============================================================
-   Radiografía del archivo
-   ============================================================ */
+/* ---------- Radiografía del archivo ---------- */
 .xray { min-height: 120px; }
 .xray-msg { color: var(--muted); font-size: var(--fs-sm); padding: 2rem 0; text-align: center; max-width: 60ch; margin: 0 auto; }
 .xray-msg.busy::before { content: ''; display: block; width: 28px; height: 28px; margin: 0 auto .8rem; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin 1s linear infinite; }
@@ -457,9 +445,7 @@ button.icon:disabled:hover { background: transparent; }
 @media (max-width: 1100px) { .xray-grid { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .xray-stats { grid-template-columns: 1fr 1fr; } .gop-bar b { font-size: 8px; } }
 
-/* ============================================================
-   Web Interface Guidelines (auditoría de Vercel)
-   ============================================================ */
+/* ---------- Accesibilidad y comportamiento táctil ---------- */
 .skip-link { position: absolute; left: 1rem; top: -100px; z-index: 20; background: var(--accent); color: var(--accent-ink); padding: .5rem .9rem; border-radius: var(--r-sm); font-weight: 600; }
 .skip-link:focus { top: 1rem; }
 main:focus { outline: none; }
@@ -474,9 +460,7 @@ html { color-scheme: dark; }
 .app { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 @media (prefers-reduced-motion: reduce) { .xray-msg.busy::before { animation-duration: 3s; } }
 
-/* ============================================================
-   Medidores de audio (estilo MiniMeters) y monitores de vídeo
-   ============================================================ */
+/* ---------- Medidores de audio y monitores de vídeo ---------- */
 .monitors .panel-head { flex-wrap: wrap; }
 .chips { display: flex; flex-wrap: wrap; gap: .3rem; }
 .chips button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: var(--r-sm); padding: .2rem .55rem; font-size: var(--fs-xs); font-weight: 500; cursor: pointer; }
@@ -510,9 +494,7 @@ html { color-scheme: dark; }
   .scopes-strip { grid-template-columns: 1fr; }
 }
 
-/* ============================================================
-   Control de calidad de entrega
-   ============================================================ */
+/* ---------- Control de calidad de entrega ---------- */
 .qc-head { display: flex; flex-direction: column; gap: .4rem; margin-bottom: 1rem; }
 .qc-head .seg button { padding: .35rem .8rem; font-size: var(--fs-sm); }
 .qc-verdict { display: flex; gap: .9rem; align-items: center; padding: .9rem 1rem; border-radius: var(--r-md); margin-bottom: 1rem; border: 1px solid var(--line); background: var(--bg); }
@@ -543,9 +525,7 @@ html { color-scheme: dark; }
   .qc-head .seg button { white-space: nowrap; flex: none; }
 }
 
-/* ============================================================
-   Bienvenida, primeros pasos y ayuda
-   ============================================================ */
+/* ---------- Bienvenida, primeros pasos y ayuda ---------- */
 .view#tab-player:not(.is-empty) .welcome { display: none; }
 .view#tab-player.is-empty .player-grid { display: none; }
 .welcome { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3rem; align-items: center; min-height: calc(100vh - 9rem); padding: 1rem 1.5rem 2rem; }
@@ -587,7 +567,6 @@ html { color-scheme: dark; }
 .keys dd { margin: 0; color: var(--muted); }
 kbd { display: inline-block; min-width: 1.7em; padding: .1rem .4rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--bg); font: 500 var(--fs-xs) / 1.4 'IBM Plex Sans', sans-serif; text-align: center; }
 
-/* Paneles un poco más ligeros sobre el fondo con resplandor */
 .panel { background: color-mix(in srgb, var(--surface) 94%, transparent); border-color: #ffffff12; }
 .panel-head h3 { letter-spacing: -.005em; }
 

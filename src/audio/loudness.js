@@ -1,17 +1,8 @@
-// ============================================================================
-//  SONORIDAD (LUFS) SEGÚN ITU-R BS.1770 / EBU R128 — responsable: compañero
-// ----------------------------------------------------------------------------
-//  A partir de bloques de 100 ms (energía con ponderación K) calcula:
-//   · Momentánea (M): ventana de 400 ms.
-//   · Corto plazo (S): ventana de 3 s.
-//   · Integrada (I): todo lo reproducido, con dos puertas:
-//       absoluta −70 LUFS (ignora el silencio) y relativa −10 LU.
-//   · Rango de sonoridad (LRA): percentiles 10 y 95 de S (EBU Tech 3342).
-//   · Pico real máximo (dBTP).
-//  L = −0,691 + 10·log10(Σ energía de los canales)
-//  Es la medida en directo (aproximada). El informe de control de calidad usa
-//  el filtro ebur128 de ffmpeg sobre el archivo completo.
-// ============================================================================
+/**
+ * Sonoridad según ITU-R BS.1770 / EBU R128 a partir de bloques de 100 ms:
+ * momentánea (400 ms), corto plazo (3 s), integrada con puertas de −70 LUFS y
+ * −10 LU, rango LRA (EBU Tech 3342) y pico real.
+ */
 const lufs = (z) => (z > 0 ? -0.691 + 10 * Math.log10(z) : -Infinity);
 
 export class Loudness {

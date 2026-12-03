@@ -1,14 +1,7 @@
-// ============================================================================
-//  CURVA TASA-DISTORSIÓN (Tema 2) — responsable: compañero
-// ----------------------------------------------------------------------------
-//  Eje X: bitrate en escala logarítmica. Eje Y: PSNR (dB) o SSIM.
-//  Cada códec es una serie con su color. Cuanto más arriba y a la izquierda,
-//  mejor: más calidad con menos bits. Gráfica SVG hecha a mano, sin librerías.
-//
-//  Ideas de mejora:
-//    [ ] Exportar la gráfica como imagen PNG para la memoria
-//    [ ] Tooltip al pasar por un punto con todos los datos de la fila
-// ============================================================================
+/**
+ * Curva tasa-distorsión en SVG: bitrate (escala logarítmica) frente a PSNR o SSIM,
+ * una serie por códec.
+ */
 import { CODECS } from '../ui.js';
 
 const W = 760, H = 320;

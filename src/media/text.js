@@ -1,11 +1,4 @@
-// ============================================================================
-//  TEXTO SINCRONIZADO — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  Subtítulos: SRT y WebVTT. El navegador solo entiende WebVTT, así que el SRT
-//  se convierte (cabecera WEBVTT y coma decimal -> punto en los tiempos).
-//  Letras: formato LRC, líneas "[mm:ss.xx]texto" usado por los reproductores
-//  de música para el karaoke.
-// ============================================================================
+/** Texto sincronizado: conversión de SRT a WebVTT y lectura de letras LRC. */
 
 export const TEXT_EXT = /\.(srt|vtt|lrc)$/i;
 

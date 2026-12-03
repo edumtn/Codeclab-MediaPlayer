@@ -1,19 +1,7 @@
-// ============================================================================
-//  RADIOGRAFÍA DE AUDIO — responsable: compañero
-// ----------------------------------------------------------------------------
-//  Decodifica el archivo completo con la Web Audio API (decodeAudioData) y
-//  mide sobre las muestras PCM (Tema 1, audio digital):
-//   · Forma de onda resumida (pico y RMS por tramo) para la barra de progreso.
-//   · Pico, nivel RMS y factor de cresta (pico − RMS): cuánta dinámica conserva.
-//     Un factor de cresta bajo delata una masterización muy comprimida.
-//   · Muestras saturadas (|x| ≥ 0,999): recorte digital.
-//   · Silencio al principio y al final (< −50 dBFS).
-//   · Correlación entre canales: 1 = mono, 0 = muy abierto, < 0 = desfase.
-//   · Espectro medio (FFT propia, ventana de Hann) y FRECUENCIA DE CORTE:
-//     los codificadores con pérdida (MP3, AAC) eliminan los agudos por encima
-//     de un límite para ahorrar bits (Temas 3 y 4). Un corte brusco en
-//     ~16 kHz es típico de MP3 a 128 kbps; un FLAC "de verdad" no lo tiene.
-// ============================================================================
+/**
+ * Análisis de audio sobre las muestras PCM: forma de onda, pico, RMS, factor de
+ * cresta, saturación, silencios, correlación estéreo y frecuencia de corte.
+ */
 
 const MAX_BYTES = 300e6;
 const BUCKETS = 1200;

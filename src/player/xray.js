@@ -1,14 +1,7 @@
-// ============================================================================
-//  RADIOGRAFÍA DEL ARCHIVO (interfaz) — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  Muestra cómo está construido y cómo «se comporta» lo que suena:
-//   · Vídeo: bitrate a lo largo del tiempo, fotogramas clave, cortes de escena,
-//     estructura del GOP (I/P/B) y los momentos más exigentes.
-//   · Audio: forma de onda, dinámica, saturación, silencios, estéreo y
-//     frecuencia de corte del espectro (huella de la compresión con pérdida).
-//  Además dibuja un mapa (onda o bitrate) sobre la barra de progreso.
-//  Todo se calcula en el navegador; nada sale del equipo.
-// ============================================================================
+/**
+ * Radiografía del archivo: bitrate, GOP y cortes de escena en vídeo; forma de onda,
+ * dinámica y frecuencia de corte en audio. También dibuja el mapa de la barra de progreso.
+ */
 import { analyzeVideo, chromaOf, LIMIT } from '../analysis/video.js';
 import { analyzeAudio, cutoffVerdict } from '../analysis/audio.js';
 import { fmtTime, fmtNum, fmtBytes } from '../ui.js';

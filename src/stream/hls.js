@@ -1,16 +1,4 @@
-// ============================================================================
-//  STREAMING ADAPTATIVO (HLS) — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  hls.js descarga el vídeo por segmentos y elige la calidad según el ancho de
-//  banda (ABR). Pintamos en directo ancho de banda estimado vs. bitrate elegido.
-//  Para la demo: DevTools > Network > Throttling "Fast 3G" y ver cómo baja.
-//
-//  Ya hecho: gráfica, lectura de calidad / ancho de banda / buffer / cambios,
-//            streams de ejemplo, avisos de error.
-//  TODO Eduardo:
-//    [ ] Marcar en la gráfica con una línea vertical cada cambio de calidad
-//    [ ] Explicar en la memoria: HLS = .m3u8 (lista) + segmentos .ts/.fmp4 (Tema 4)
-// ============================================================================
+/** Streaming HLS con hls.js: selector de calidad, lecturas y gráfica de ancho de banda. */
 import Hls from 'hls.js';
 import { toast } from '../ui.js';
 

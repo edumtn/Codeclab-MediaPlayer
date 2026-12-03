@@ -1,13 +1,4 @@
-// ============================================================================
-//  INTEGRACIÓN CON EL SISTEMA — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  1) Media Session API (W3C): título, artista, álbum y carátula en los
-//     controles del sistema operativo, la pantalla de bloqueo del móvil y las
-//     notificaciones; y respuesta a las teclas multimedia del teclado y de los
-//     auriculares. Cubre "interacción con otros sistemas Hw/Sw" del enunciado.
-//  2) Color dinámico: el acento de la interfaz toma el color de la carátula
-//     (ver media/palette.js).
-// ============================================================================
+/** Media Session API (controles del sistema y teclas multimedia) y color dinámico. */
 import { paletteFromImage } from '../media/palette.js';
 
 const DEFAULT = { accent: '#f0a33a', deep: '#1d2027' };

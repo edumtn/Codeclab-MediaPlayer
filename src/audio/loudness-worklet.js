@@ -1,13 +1,8 @@
-// ============================================================================
-//  AudioWorklet de medida (hilo de audio) — responsable: compañero
-// ----------------------------------------------------------------------------
-//  Recibe 4 canales: 0-1 = L/R con ponderación K (ITU-R BS.1770),
-//  2-3 = L/R sin ponderar. Cada 100 ms envía al hilo principal:
-//    ms   -> media de los cuadrados de L y R ponderados (energía para LUFS)
-//    peak -> pico de muestra de L y R
-//    tp   -> pico real aproximado: sobremuestreo ×4 por interpolación cúbica
-//            (Catmull-Rom) para ver los picos ENTRE muestras
-// ============================================================================
+/**
+ * AudioWorklet de medida. Entrada: canales 0-1 con ponderación K y 2-3 sin ponderar.
+ * Cada 100 ms envía la energía (ms), el pico de muestra (peak) y el pico real
+ * aproximado con sobremuestreo ×4 Catmull-Rom (tp).
+ */
 class LoudnessMeter extends AudioWorkletProcessor {
   constructor() {
     super();

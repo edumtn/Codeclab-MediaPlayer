@@ -1,12 +1,7 @@
-// ============================================================================
-//  CONTROL DE CALIDAD DE ENTREGA (interfaz) — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  La idea de negocio: el control de calidad que hacen las televisiones antes
-//  de emitir (con programas profesionales muy caros), gratis y en el navegador
-//  para creadores, músicos y estudiantes. Elige un destino (televisión, YouTube,
-//  Spotify), mide el archivo y dice si es apto, por qué y cómo arreglarlo.
-//  Puede corregir la sonoridad con un clic y descargar el informe.
-// ============================================================================
+/**
+ * Control de calidad de entrega: mide el archivo, lo compara con el perfil de
+ * destino (televisión, YouTube, Spotify), corrige la sonoridad y genera un informe.
+ */
 import { qcScan, fixLoudness } from '../lab/ffmpeg.js';
 import { analyzeVideo } from '../analysis/video.js';
 import { PROFILES, evaluate } from '../qc/profiles.js';

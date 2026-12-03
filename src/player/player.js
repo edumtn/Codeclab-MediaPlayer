@@ -1,23 +1,14 @@
-// ============================================================================
-//  REPRODUCTOR MULTIMEDIA — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  Reproduce música, vídeo y streams con un único <video> (también vale para
-//  audio) y gestiona la biblioteca.
-//
-//  Contrato público (lo usan los demás módulos; NO cambiar sin avisar):
-//    player.add(item) / player.play(item) / player.remove(item) / player.update(item)
-//      item = { id, label, src, kind, media, blob?, title?, artist?, album?, cover?,
-//               thumb?, subtitles?, lyrics?, tech?, metrics?, offline? }
-//      kind:  'file' (abierto por el usuario) | 'hls' | 'lab' (Avanzado) | 'copy' (guardado en otra calidad)
-//      media: 'audio' | 'video' | 'hls'
-//    player.video, player.current
-//    player.on('change' | 'update' | 'remove' | 'render-item', fn)
-//    player.setSourceHandler(kind, (video, item) => limpieza)
-//
-//  TODO Eduardo:
-//    [ ] Media Session API: carátula y controles en el sistema / pantalla de bloqueo
-//    [ ] Recordar la posición de reproducción de cada archivo (localStorage)
-// ============================================================================
+/**
+ * Reproductor y biblioteca. Un único <video> reproduce audio, vídeo y streams.
+ *
+ *   player.add(item) · play(item) · remove(item) · update(item)
+ *   player.on('change' | 'update' | 'remove' | 'render-item' | 'render' | 'text', fn)
+ *   player.setSourceHandler(kind, (video, item) => cleanup)
+ *
+ *   item = { id, label, src, kind, media, blob?, title?, artist?, album?, cover?,
+ *            thumb?, subtitles?, lyrics?, tech?, metrics?, offline? }
+ *   kind: 'file' | 'hls' | 'lab' | 'copy'    media: 'audio' | 'video' | 'hls'
+ */
 import { CODECS, fmtTime, fmtBytes, fmtNum, rangeFill, icon, toast } from '../ui.js';
 import { isAudioFile, readTags, videoThumbnail } from '../media/metadata.js';
 import { TEXT_EXT, toVtt, parseLrc, baseName } from '../media/text.js';
@@ -253,7 +244,7 @@ export class Player {
     const empty = document.getElementById('playlist-empty');
     empty.hidden = shown.length > 0;
     if (this.items.length && !shown.length) empty.textContent = 'No hay nada en esta categoría.';
-    // Sin nada en la biblioteca se ve la bienvenida (ver onboarding.js)
+    // Con la biblioteca vacía se muestra la bienvenida
     document.getElementById('tab-player').classList.toggle('is-empty', !this.items.length);
     for (const item of shown) {
       const li = document.createElement('li');

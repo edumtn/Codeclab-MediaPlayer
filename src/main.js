@@ -1,6 +1,4 @@
-// Punto de entrada: conecta los módulos entre sí.
-// Regla del equipo: cada módulo solo se comunica con los demás a través de `player`
-// (ver README, sección "Contrato entre módulos").
+/** Punto de entrada. Los módulos se comunican entre sí a través de `player`. */
 import './style.css';
 import { Player } from './player/player.js';
 import { initOffline } from './player/offline.js';

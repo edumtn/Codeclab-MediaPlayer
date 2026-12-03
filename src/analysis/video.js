@@ -1,19 +1,8 @@
-// ============================================================================
-//  RADIOGRAFÍA DE VÍDEO — responsable: compañero
-// ----------------------------------------------------------------------------
-//  A partir de los paquetes del flujo (ffprobe, sin decodificar) reconstruye
-//  cómo está construido el vídeo (Tema 4):
-//   · Tipo de cada fotograma:
-//       I  -> paquete marcado como clave (se decodifica solo, sin referencias)
-//       B  -> su tiempo de presentación es ANTERIOR a uno ya recibido: el códec
-//             lo envió después porque necesita un fotograma futuro como referencia
-//       P  -> el resto (predicho a partir de fotogramas anteriores)
-//   · GOP (grupo de imágenes): distancia entre fotogramas clave.
-//   · Cuánto ocupa de media cada tipo y qué parte del archivo se lleva cada uno.
-//   · Bitrate a lo largo del tiempo y los momentos más exigentes para el códec.
-//   · Fotogramas clave fuera del intervalo regular: el codificador los mete
-//     al detectar un cambio de escena.
-// ============================================================================
+/**
+ * Análisis de vídeo a partir de los paquetes del flujo (sin decodificar):
+ * tipo de fotograma I/P/B, GOP, bitrate en el tiempo y cortes de escena.
+ * Un paquete con PTS anterior a otro ya recibido se clasifica como B.
+ */
 import { probeVideo } from '../lab/ffmpeg.js';
 
 export const LIMIT = 600; // se analizan como máximo los primeros 10 minutos
@@ -103,7 +92,7 @@ function parseRate(r) {
   return b ? a / b : a;
 }
 
-// Submuestreo de croma a partir del formato de píxel (Tema 1)
+// Submuestreo de croma a partir del formato de píxel
 export function chromaOf(pixFmt = '') {
   if (/420/.test(pixFmt)) return '4:2:0';
   if (/422/.test(pixFmt)) return '4:2:2';

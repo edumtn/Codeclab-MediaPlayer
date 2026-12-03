@@ -1,11 +1,4 @@
-// ============================================================================
-//  METADATOS Y MINIATURAS — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  - Lee las etiquetas del propio archivo (ID3 en MP3, átomos en MP4/M4A,
-//    Vorbis comments en OGG/FLAC…) con music-metadata: título, artista,
-//    álbum y carátula, además de datos técnicos (códec, bitrate, muestreo).
-//  - Para los vídeos genera una miniatura capturando un fotograma.
-// ============================================================================
+/** Etiquetas y carátula del archivo (music-metadata) y miniatura de los vídeos. */
 import { parseBlob } from 'music-metadata';
 
 const AUDIO_EXT = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|weba)$/i;

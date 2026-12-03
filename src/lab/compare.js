@@ -1,18 +1,7 @@
-// ============================================================================
-//  COMPARADOR A/B — responsable: compañero (mantenimiento y mejoras)
-// ----------------------------------------------------------------------------
-//  Original (izquierda) y comprimido (derecha) superpuestos y sincronizados.
-//   · Cortinilla: arrastrar sobre la imagen para mover la línea divisoria.
-//   · Zoom ×2 / ×4: se amplía la zona bajo el ratón; se ven los bloques de la
-//     DCT (8×8) y el emborronado del croma con CRF alto (Temas 3 y 4).
-//   · Diferencia: |original − comprimido| amplificado ×4. Lo negro es idéntico;
-//     lo brillante es lo que el códec ha descartado.
-//   · Paso de fotograma ← → para analizar imagen a imagen.
-//
-//  Idea de mejora (si sobra tiempo):
-//    [ ] Mapa de calor del error en falso color en lugar de diferencia RGB
-//    [ ] PSNR del fotograma actual calculado en directo a partir de la diferencia
-// ============================================================================
+/**
+ * Comparador A/B: original y comprimido sincronizados con cortinilla, zoom ×2/×4,
+ * modo diferencia (|A − B| × 4) y avance fotograma a fotograma.
+ */
 import { CODECS, fmtTime, fmtBytes, rangeFill, icon } from '../ui.js';
 
 const GAIN = 4;

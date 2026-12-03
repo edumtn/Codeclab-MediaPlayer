@@ -1,16 +1,7 @@
-// ============================================================================
-//  AVANZADO: BANCO DE PRUEBAS DE CÓDECS — responsable: compañero
-//  (Sección secundaria. Lo que ve el usuario normal es «Guardar sin conexión».)
-// ----------------------------------------------------------------------------
-//  Flujo: elegir vídeo -> parámetros -> comprimir -> medir PSNR/SSIM ->
-//         fila en la tabla + punto en la curva + comparador A/B.
-//  "Generar curva" repite la compresión con CRF 18, 23, 28, 33 y 38.
-//
-//  TODO compañero:
-//    [ ] Exportar la tabla de resultados a CSV (para la memoria)
-//    [ ] Botón "Cancelar" durante la compresión (ffmpeg.terminate() y volver a cargar)
-//    [ ] Mostrar el tiempo de compresión de cada fila (r.ms) como columna
-// ============================================================================
+/**
+ * Sección «Avanzado»: comprime un fragmento con el códec y CRF elegidos, mide
+ * PSNR/SSIM y añade el resultado a la tabla, la curva y el comparador.
+ */
 import { loadFFmpeg, compress, measure } from './ffmpeg.js';
 import { createComparator } from './compare.js';
 import { renderRD } from './rdchart.js';
@@ -43,7 +34,7 @@ export function initLab(player, { onPlay }) {
     refresh();
   };
   input.addEventListener('change', () => setFile(input.files[0]));
-  // Vídeo de ejemplo incluido en la app (public/ejemplos), útil para la demo sin conexión
+  // Vídeo de ejemplo incluido en public/ejemplos
   $('lab-sample').addEventListener('click', async () => {
     const res = await fetch(`${import.meta.env.BASE_URL}ejemplos/zoom-fractal.mp4`);
     const blob = await res.blob();

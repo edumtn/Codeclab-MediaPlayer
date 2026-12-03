@@ -1,11 +1,4 @@
-// ============================================================================
-//  VISTA DE MÚSICA Y LETRAS — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  Cuando suena un audio, el escenario muestra la carátula (sacada de las
-//  etiquetas del archivo), el título, el artista y la letra sincronizada (.lrc)
-//  que se va resaltando y desplazando sola. Pulsar una línea salta a ese punto.
-//  Debajo, unas barras de espectro animadas con el mismo analizador de audio.
-// ============================================================================
+/** Vista de música: carátula, datos de la canción y letra sincronizada. */
 import { activeLine } from '../media/text.js';
 
 export function initMusicView(player, engine) {

@@ -1,17 +1,11 @@
-// ============================================================================
-//  MOTOR DE COMPRESIÓN (ffmpeg.wasm) — responsable: compañero
-// ----------------------------------------------------------------------------
-//  ffmpeg compilado a WebAssembly: comprime en el propio navegador, sin servidor.
-//  Usamos el núcleo "single-thread" para no necesitar cabeceras COOP/COEP
-//  (así funciona en cualquier hosting, incluido GitHub Pages).
-//
-//  API:
-//    await loadFFmpeg(onLog)
-//    await compress(file, { codec, crf, height, duration }, onProgress) -> { blob, preview, ext, ms, fps }
-//    await measure(file, blob, duration)                                -> { psnr, ssim }
-//    await convert(file, media, preset, { limit }, onProgress)          -> { blob, ext, mime, ms }
-//    cancel()  -> detiene lo que esté haciendo ffmpeg (se recarga en la siguiente llamada)
-// ============================================================================
+/**
+ * Compresión y análisis con ffmpeg.wasm (núcleo de un hilo, sin cabeceras COOP/COEP).
+ *
+ *   compress(file, { codec, crf, height, duration }, onProgress) → { blob, preview, ext, ms, fps }
+ *   measure(file, blob, duration)                                → { psnr, ssim }
+ *   convert(file, media, preset, { limit }, onProgress)          → { blob, ext, mime, ms }
+ *   probeVideo(file) · qcScan(file) · fixLoudness(file, …) · cancel()
+ */
 import { FFmpeg, FFFSType } from '@ffmpeg/ffmpeg';
 import { fetchFile } from '@ffmpeg/util';
 import coreURL from '@ffmpeg/core?url';
@@ -27,9 +21,8 @@ function serial(fn) {
   return run;
 }
 
-// El vídeo de entrada NO se copia a la memoria de WebAssembly (límite ~2 GB):
-// se monta con WORKERFS y ffmpeg lo lee del disco por trozos, según lo necesita.
-// Así funcionan vídeos de varios GB.
+// La entrada se monta con WORKERFS en lugar de copiarla a la memoria de
+// WebAssembly (límite ~2 GB), lo que permite archivos de varios GB.
 const asFile = new WeakMap(); // WORKERFS necesita objetos File (con nombre), no Blob
 const mounted = new WeakMap(); // instancia -> archivo montado
 async function mountInput(blob, ff) {
@@ -49,8 +42,8 @@ async function mountInput(blob, ff) {
   return `/input/${file.name}`;
 }
 
-// ffprobe va en su PROPIA instancia: en ffmpeg.wasm 0.12, tras un ffprobe la
-// siguiente ejecución de ffmpeg en la misma instancia aborta (comprobado).
+// ffprobe usa una instancia aparte: en ffmpeg.wasm 0.12, la ejecución que sigue
+// a un ffprobe en la misma instancia termina con «Aborted()».
 let prober = null;
 async function loadProber() {
   if (prober) return prober;
@@ -67,17 +60,17 @@ export async function loadFFmpeg() {
   return ffmpeg;
 }
 
-// Parámetros por códec. CRF = Constant Rate Factor: menor => más calidad y más tamaño.
-// Para MJPEG y MPEG-4 la calidad va con -q:v (2 = mejor, 31 = peor): convertimos el CRF a esa escala.
+// CRF: menor valor, más calidad y más tamaño. MJPEG y MPEG-4 usan -q:v (2–31),
+// así que el CRF se convierte a esa escala.
 const qv = (crf) => String(Math.round(2 + ((crf - 10) / 41) * 29));
 const CODECS = {
-  // Inter-cuadro (predicción con vectores de movimiento, fotogramas I/P/B) — Tema 4
+  // Inter-cuadro
   h264:  { ext: 'mp4', args: (crf) => ['-c:v', 'libx264', '-preset', 'ultrafast', '-crf', crf, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k'] },
   mpeg4: { ext: 'mp4', args: (crf) => ['-c:v', 'mpeg4', '-q:v', qv(crf), '-c:a', 'aac', '-b:a', '96k'] },
   vp8:   { ext: 'webm', args: (crf) => ['-c:v', 'libvpx', '-crf', String(Math.min(63, Math.max(4, crf))), '-b:v', '4M', '-deadline', 'realtime', '-cpu-used', '8', '-c:a', 'libvorbis'] },
-  // Solo intra-cuadro: cada fotograma es un JPEG independiente (DCT 8x8) — Temas 3 y 4
+  // Solo intra-cuadro
   mjpeg: { ext: 'avi', args: (crf) => ['-c:v', 'mjpeg', '-q:v', qv(crf), '-pix_fmt', 'yuvj420p', '-c:a', 'pcm_s16le'] },
-  // H.265 y VP9 se cuelgan / fallan en el núcleo single-thread de ffmpeg.wasm (probado). No usar.
+  // H.265 y VP9 no funcionan en el núcleo de un hilo de ffmpeg.wasm.
 };
 
 export function compress(...args) { return serial(() => _compress(...args)); }
@@ -99,9 +92,8 @@ async function _compress(file, { codec, crf, height, duration }, onProgress) {
 
   const data = await ff.readFile(outName);
   await ff.deleteFile(outName);
-  // Chrome/Edge no reproducen MJPEG ni MPEG-4 Part 2: generamos una copia H.264 casi
-  // sin pérdida (CRF 4) SOLO para verla. Conserva los artefactos del códec original;
-  // las métricas y la descarga usan siempre el archivo real.
+  // Chrome y Edge no reproducen MJPEG ni MPEG-4 Part 2: se genera una copia H.264
+  // casi sin pérdida (CRF 4) solo para mostrarla. Métricas y descarga usan el original.
   const blob = new Blob([data.buffer], { type: { mp4: 'video/mp4', webm: 'video/webm', avi: 'video/x-msvideo' }[ext] });
   let preview = null;
   if (codec === 'mjpeg' || codec === 'mpeg4') {
@@ -115,8 +107,7 @@ async function _compress(file, { codec, crf, height, duration }, onProgress) {
   return { fps, preview, blob, ext, ms };
 }
 
-// Métricas con referencia completa (Full Reference, Tema 1): comparamos original vs comprimido.
-// scale2ref reescala el comprimido al tamaño del original para que sean comparables.
+// PSNR y SSIM con referencia completa. scale2ref lleva el comprimido al tamaño del original.
 export function measure(...args) { return serial(() => _measure(...args)); }
 async function _measure(file, compressedBlob, duration) {
   const ff = await loadFFmpeg();
@@ -138,9 +129,7 @@ async function _measure(file, compressedBlob, duration) {
   return { psnr, ssim };
 }
 
-// ---------------------------------------------------------------------------
-//  Calidades de «Guardar sin conexión» (lo que ve el usuario en el reproductor)
-// ---------------------------------------------------------------------------
+// Calidades de «Guardar sin conexión»
 export const SAVE_PRESETS = {
   video: [
     { id: 'alta', name: 'Alta', desc: 'Hasta 720p, H.264 + AAC 160 kbps', height: 720, crf: 23, audio: '160k' },
@@ -193,11 +182,8 @@ export function cancel() {
   queue = Promise.resolve();
 }
 
-// ---------------------------------------------------------------------------
-//  Radiografía: lee los PAQUETES del flujo de vídeo con ffprobe, sin
-//  decodificar ningún fotograma (por eso es rápido incluso con archivos grandes).
-//  Devuelve la información del flujo y, por paquete: tiempo, tamaño y si es clave.
-// ---------------------------------------------------------------------------
+// Lee los paquetes del flujo de vídeo con ffprobe, sin decodificar.
+// Devuelve la información del flujo y, por paquete, { t, size, key }.
 export function probeVideo(...args) { return serial(() => _probeVideo(...args)); }
 async function _probeVideo(blob, { limit } = {}) {
   const ff = await loadProber();
@@ -225,14 +211,8 @@ async function _probeVideo(blob, { limit } = {}) {
   return { stream: info.streams?.[0] || {}, format: info.format || {}, packets };
 }
 
-// ---------------------------------------------------------------------------
-//  Control de calidad: lo que mide una televisión antes de emitir
-//   · Flujos: códecs, muestreo, canales, barrido (progresivo/entrelazado).
-//   · Sonoridad con el filtro ebur128 de ffmpeg (ITU-R BS.1770 / EBU R128):
-//     integrada, rango (LRA) y pico real con sobremuestreo.
-//   · Niveles de vídeo con signalstats sobre los fotogramas clave (rápido):
-//     Y mínima/máxima/media en el YUV ORIGINAL y % de píxeles fuera de rango.
-// ---------------------------------------------------------------------------
+// Control de calidad: flujos (ffprobe), sonoridad (ebur128) y niveles YUV
+// (signalstats sobre los fotogramas clave).
 export function qcScan(...args) { return serial(() => _qcScan(...args)); }
 async function _qcScan(blob, { limit = 600, onStage } = {}) {
   onStage?.('Leyendo los flujos del archivo…');
@@ -283,8 +263,7 @@ async function _qcScan(blob, { limit = 600, onStage } = {}) {
   return { format: info.format || {}, audio, video, loudness, levels };
 }
 
-// Corrige la sonoridad en dos pasadas: usa lo medido con ebur128 y aplica una
-// ganancia lineal (loudnorm en modo lineal) hasta el objetivo del perfil.
+// Corrección de sonoridad: loudnorm lineal con los valores medidos por ebur128.
 export function fixLoudness(...args) { return serial(() => _fixLoudness(...args)); }
 async function _fixLoudness(blob, { target, tp, measured, isVideo, sampleRate }, onProgress) {
   const ff = await loadFFmpeg();

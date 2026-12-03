@@ -1,16 +1,9 @@
-// ============================================================================
-//  PERFILES DE ENTREGA — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  Cada perfil compara lo medido con lo que pide el destino. Las cifras salen
-//  de documentos oficiales (ver README, bibliografía):
-//   · Televisión europea: EBU R128 (−23 LUFS ±0,5 LU, pico real ≤ −1 dBTP) y
-//     EBU R103 (niveles de vídeo; en 8 bits, Y entre 5 y 246).
-//   · YouTube: «Recommended upload encoding settings» (H.264 High, progresivo,
-//     2 B consecutivos, GOP cerrado de la mitad de la frecuencia de imagen,
-//     4:2:0, AAC-LC u Opus a 48 kHz, bitrates de referencia).
-//   · Spotify: «Loudness normalization» (−14 LUFS; pico real < −1 dBTP, o
-//     < −2 dBTP si el máster es más fuerte que −14 LUFS).
-// ============================================================================
+/**
+ * Perfiles de entrega y sus comprobaciones:
+ *   tv:      EBU R128 (−23 LUFS ±0,5, pico real ≤ −1 dBTP) y EBU R103 (Y entre 5 y 246 en 8 bits)
+ *   youtube: Recommended upload encoding settings
+ *   music:   Spotify Loudness normalization (−14 LUFS, pico real < −1 dBTP)
+ */
 import { fmtNum } from '../ui.js';
 
 export const PROFILES = {

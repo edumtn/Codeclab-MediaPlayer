@@ -1,13 +1,7 @@
-// ============================================================================
-//  GUARDAR SIN CONEXIÓN — responsable: Eduardo (interfaz) y compañero (ffmpeg)
-// ----------------------------------------------------------------------------
-//  Como en Spotify o Netflix: se elige una calidad, la app convierte el archivo
-//  en el propio navegador (ffmpeg.wasm) y lo guarda en la biblioteca local.
-//  Al terminar muestra cuánto ocupa, cuánto se ha ahorrado y —en vídeo— cuánta
-//  calidad se ha perdido (PSNR y SSIM medidos en los primeros 10 s), con la
-//  opción de comparar el resultado con el original (cortinilla A/B).
-//  Aquí es donde el reproductor cubre el requisito de "Compresión".
-// ============================================================================
+/**
+ * «Guardar sin conexión»: convierte el archivo a la calidad elegida con ffmpeg.wasm,
+ * lo guarda en la biblioteca y muestra el ahorro y la calidad (PSNR/SSIM).
+ */
 import { convert, measure, cancel, SAVE_PRESETS } from '../lab/ffmpeg.js';
 import { createComparator } from '../lab/compare.js';
 import { saveItem, downloadItem } from './offline.js';

@@ -1,20 +1,9 @@
-// ============================================================================
-//  MOTOR DE AUDIO (Web Audio API) — responsable: compañero
-// ----------------------------------------------------------------------------
-//  Grafo:  <video> -> MediaElementSource -> 5 × BiquadFilter (ecualizador)
-//                  -> AnalyserNode -> altavoces
-//          Además, para los medidores:
-//           · L/R por separado (ChannelSplitter -> 2 AnalyserNode): estereómetro, picos
-//           · Ponderación K de BS.1770 (estantería +4 dB en 1,7 kHz y paso alto en
-//             38 Hz) -> AudioWorklet que mide la energía cada 100 ms (LUFS)
-//
-//  Ecualizador de 5 bandas: estantería de graves (lowshelf), tres filtros de
-//  pico (peaking) y estantería de agudos (highshelf). Cada banda sube o baja
-//  hasta ±12 dB alrededor de su frecuencia central.
-//
-//  Nota: createMediaElementSource solo puede llamarse UNA vez por <video>, por
-//  eso el grafo se crea al primer 'play' y se reutiliza para todo lo que suene.
-// ============================================================================
+/**
+ * Grafo de Web Audio: <video> → ecualizador de 5 bandas → analizador → salida.
+ * Rama de medida: analizadores L/R y ponderación K (BS.1770) hacia un AudioWorklet.
+ * createMediaElementSource solo se puede llamar una vez, por eso el grafo se
+ * crea en el primer 'play' y se reutiliza.
+ */
 
 export const BANDS = [
   { f: 60, type: 'lowshelf', label: '60 Hz' },

@@ -11,7 +11,7 @@
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <div class="app">
-    <!-- ============ Cabecera y menú ============ -->
+    <!-- Cabecera y menú -->
     <header class="topbar">
       <a class="brand" href="#player" aria-label="CodecLab, ir al reproductor">
         <svg aria-hidden="true" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#20242c"/><path d="M14.5 23v-6.5a2 2 0 0 1 2-2H23M41 14.5h6.5a2 2 0 0 1 2 2V23M49.5 41v6.5a2 2 0 0 1-2 2H41M23 49.5h-6.5a2 2 0 0 1-2-2V41" fill="none" stroke="#6fa8f5" stroke-width="3.6" stroke-linecap="round"/><path d="M27 23.2v17.6c0 1 1.1 1.6 1.9 1.1l14-8.8c.8-.5.8-1.7 0-2.2l-14-8.8c-.8-.5-1.9.1-1.9 1.1z" fill="#f0a33a"/></svg>
@@ -38,7 +38,7 @@
     </header>
 
     <main id="main" tabindex="-1">
-      <!-- ===================== REPRODUCTOR ===================== -->
+      <!-- Reproductor -->
       <section id="tab-player" class="view active is-empty" aria-label="Reproductor">
         <!-- Bienvenida: se ve mientras la biblioteca está vacía -->
         <div class="welcome" id="welcome">
@@ -131,7 +131,7 @@
               </div>
             </div>
 
-            <!-- Medidores de audio (estilo MiniMeters) y monitores de vídeo -->
+            <!-- Medidores de audio y monitores de vídeo -->
             <section class="panel monitors" aria-label="Medidores">
               <div class="panel-head">
                 <h3>Medidores de audio</h3>
@@ -152,7 +152,7 @@
               </div>
             </section>
 
-            <!-- Herramientas: ecualizador e información técnica -->
+            <!-- Herramientas -->
             <div class="panel tools">
               <div class="panel-head">
                 <div class="seg big" id="tools-tabs" role="tablist">
@@ -208,7 +208,7 @@
         </div>
       </section>
 
-      <!-- ===================== STREAMING ===================== -->
+      <!-- Streaming -->
       <section id="tab-stream" class="view" aria-label="Streaming adaptativo">
         <div class="panel">
           <div class="panel-head"><h3>Streaming adaptativo HLS</h3></div>
@@ -237,7 +237,7 @@
           <p class="legend"><span class="key k-bw"></span>Ancho de banda estimado <span class="key k-br"></span>Bitrate de la calidad elegida</p>
         </div>
       </section>
-      <!-- ============== AVANZADO: banco de pruebas de códecs ============== -->
+      <!-- Avanzado -->
       <section id="tab-lab" class="view" aria-label="Avanzado: banco de pruebas de códecs">
         <p class="muted intro">Banco de pruebas para comparar códecs con el mismo vídeo: comprime un fragmento con distintos ajustes y mide la calidad con PSNR y SSIM. Es lo que usa por dentro «Guardar sin conexión».</p>
         <div class="lab-grid">
@@ -326,7 +326,7 @@
     </main>
   </div>
 
-  <!-- ============ Guardar sin conexión ============ -->
+  <!-- Guardar sin conexión -->
   <dialog id="save-dialog" class="dialog">
     <form method="dialog" class="dialog-inner" id="save-form">
       <header class="dialog-head">
@@ -366,7 +366,7 @@
     </form>
   </dialog>
 
-  <!-- ============ Ayuda ============ -->
+  <!-- Ayuda -->
   <dialog id="help-dialog" class="dialog narrow">
     <form method="dialog" class="dialog-inner">
       <header class="dialog-head">

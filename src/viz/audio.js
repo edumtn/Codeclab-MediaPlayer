@@ -1,17 +1,4 @@
-// ============================================================================
-//  ECUALIZADOR Y ESPECTRO — responsable: compañero
-// ----------------------------------------------------------------------------
-//  - Espectro en tiempo real (AnalyserNode) en escala logarítmica de frecuencia,
-//    como lo percibe el oído (40 Hz – 16 kHz).
-//  - Encima, en blanco, la curva de respuesta del ecualizador calculada con
-//    BiquadFilterNode.getFrequencyResponse(): se ve exactamente qué frecuencias
-//    sube o baja cada banda.
-//  - 5 deslizadores verticales (±12 dB) y ajustes predefinidos.
-//
-//  Ideas de mejora:
-//    [ ] Guardar el ajuste del ecualizador en localStorage
-//    [ ] Modo forma de onda (getByteTimeDomainData)
-// ============================================================================
+/** Ecualizador: espectro en directo, curva de respuesta (getFrequencyResponse) y bandas. */
 import { BANDS, PRESETS } from '../audio/engine.js';
 import { rangeFill } from '../ui.js';
 

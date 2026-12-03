@@ -1,15 +1,22 @@
 {
   "name": "codeclab-player",
   "version": "1.0.0",
-  "description": "Reproductor audiovisual con laboratorio de compresión (Multimedia UCLM)",
+  "private": true,
+  "type": "module",
+  "description": "Reproductor de música, vídeo y streaming que analiza cada archivo y comprueba si está listo para publicar",
+  "author": "Eduardo Martín Muñoz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/edumtn/Codeclab-MediaPlayer.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@ffmpeg/core": "^0.12.10",
     "@ffmpeg/ffmpeg": "^0.12.15",
@@ -22,7 +29,5 @@
   "devDependencies": {
     "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0"
-  },
-  "type": "module",
-  "private": true
+  }
 }

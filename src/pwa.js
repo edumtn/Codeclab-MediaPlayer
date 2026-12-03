@@ -1,11 +1,4 @@
-// ============================================================================
-//  PWA: instalación, modo sin conexión y actualización — responsable: Eduardo
-// ----------------------------------------------------------------------------
-//  vite-plugin-pwa genera el service worker al hacer `npm run build`.
-//  Cuando se publica una versión nueva aparece el aviso "Actualizar".
-//  (En `npm run dev` el service worker no se activa; probarlo con
-//   `npm run build && npm run preview`.)
-// ============================================================================
+/** Registro del service worker, aviso de versión nueva y botón de instalación. */
 import { registerSW } from 'virtual:pwa-register';
 import { toast } from './ui.js';
 
