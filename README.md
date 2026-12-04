@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/edumtn/Codeclab-MediaPlayer/actions/workflows/ci.yml/badge.svg)](https://github.com/edumtn/Codeclab-MediaPlayer/actions/workflows/ci.yml)
 
-Reproductor de música, vídeo y streaming para el navegador que, mientras reproduce un archivo, muestra cómo está construido (fotogramas I, P y B, bitrate, espectro, sonoridad) y comprueba si cumple las especificaciones de entrega de una televisión, YouTube o Spotify. Se instala como aplicación web progresiva y procesa todo en local: los archivos del usuario no se envían a ningún servidor.
+Reproductor de música, vídeo y streaming para el navegador que, durante su reproducción, muestra cómo está construido (fotogramas I, P y B, bitrate, espectro, sonoridad) y comprueba si cumple las especificaciones de entrega de una televisión, YouTube o Spotify. Se instala como aplicación web progresiva y procesa todo en local: los archivos del usuario no se envían a ningún servidor.
 
 Proyecto de prácticas de **Multimedia** · Grado en Ingeniería Informática · Escuela Superior de Informática de Ciudad Real (UCLM) · curso 2026/27 · tema *Reproductor de contenido audiovisual*.
 
