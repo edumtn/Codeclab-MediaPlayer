@@ -21,8 +21,9 @@ npm run dev
    git switch -c medidores-lufs
    ```
 3. Haz commits pequeños, cada uno con un único cambio.
-4. Antes de subir, comprueba que el proyecto compila:
+4. Antes de subir, comprueba que las pruebas pasan y que el proyecto compila (GitHub Actions lo repite en cada *push*):
    ```bash
+   npm test
    npm run build
    ```
 5. Sube la rama y abre un *pull request* hacia `main`:
