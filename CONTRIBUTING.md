@@ -56,7 +56,7 @@ Para cambios muy pequeños (una errata, un texto) se puede trabajar directamente
 | Radiografía y control de calidad (interfaz) | `src/player/xray.js`, `qc.js`, `src/qc/` | Eduardo |
 | Metadatos, texto y paleta | `src/media/` | Eduardo |
 | Streaming y primera experiencia | `src/stream/`, `src/onboarding.js` | Eduardo |
-| Análisis de audio y vídeo | `src/analysis/` | Compañero |
-| Audio, sonoridad y medidores | `src/audio/`, `src/viz/` | Compañero |
-| ffmpeg.wasm y «Avanzado» | `src/lab/` | Compañero |
+| Análisis de audio y vídeo | `src/analysis/` | Carlos |
+| Audio, sonoridad y medidores | `src/audio/`, `src/viz/` | Carlos |
+| ffmpeg.wasm y «Avanzado» | `src/lab/` | Carlos |
 | Punto de entrada, estilos y HTML | `src/main.js`, `src/style.css`, `index.html` | Los dos, avisando antes |
