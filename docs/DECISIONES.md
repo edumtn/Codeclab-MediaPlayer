@@ -51,14 +51,6 @@ Forma de onda de luminancia con los coeficientes BT.709, vectorscopio en Cb/Cr c
 
 Compara el archivo con tres perfiles: televisión (EBU R128 y R103), YouTube (guía oficial de subida) y Spotify (normalización a −14 LUFS). Mide la sonoridad con el filtro `ebur128` y los niveles YUV con `signalstats` sobre los fotogramas clave. La corrección aplica `loudnorm` en modo lineal con los valores medidos, de modo que la ganancia es constante y no altera la dinámica.
 
-## Interfaz
-
-- **Color dinámico:** k-means propio (k = 5) sobre la carátula reducida a 48×48. El color elegido tiñe el fondo, la letra activa y la barra de progreso.
-- **Primera experiencia:** con la biblioteca vacía se muestra una bienvenida con dos acciones y ejemplos incluidos (1,7 MB), en lugar de un reproductor vacío. Una lista de primeros pasos se marca sola al usar cada función.
-- **Navegación:** las secciones van en la cabecera y, en pantallas estrechas, en una barra inferior.
-- **Accesibilidad:** enlace para saltar al contenido, foco visible, iconos ocultos a los lectores de pantalla, etiquetas en todos los botones de icono, controles accesibles con teclado y `prefers-reduced-motion`.
-- **Formato:** números con `Intl.NumberFormat('es-ES')` y espacios de no separación entre cifra y unidad.
-
 ## Relación con el temario
 
 | Tema | Dónde aparece |
@@ -68,9 +60,3 @@ Compara el archivo con tres perfiles: televisión (EBU R128 y R103), YouTube (gu
 | 3. Compresión con pérdida y DCT | Comparador A/B con zoom y diferencia, frecuencia de corte de los códecs de audio |
 | 4. Estándares MPEG y streaming | Fotogramas I/P/B y GOP, intra frente a inter-cuadro, modelo psicoacústico, HLS |
 
-## Trabajo futuro
-
-- Recordar la posición de reproducción de cada archivo.
-- Mostrar el espacio ocupado por las copias sin conexión (`navigator.storage.estimate()`).
-- Exportar los resultados de «Avanzado» a CSV y la curva a PNG.
-- Guardar el ajuste del ecualizador entre sesiones.
